@@ -1,0 +1,25 @@
+#s:Ge/Message = "Results/"
+# Mapa de dosis 2D en la superficie 
+
+s:Ge/SurfMap/Type = "TsBox"
+s:Ge/SurfMap/Parent  = "IEC_P"
+b:Ge/SurfMap/IsParallel = "True"
+s:Ge/SurfMap/ParallelWorldName = "ScoringWorld_Mapa"
+s:Ge/SurfMap/Color = "yellow"
+d:Ge/SurfMap/HLX = 15. cm
+d:Ge/SurfMap/HLY = 15. cm
+d:Ge/SurfMap/HLZ = 0.25 cm
+d:Ge/SurfMap/TransX = 0. cm
+d:Ge/SurfMap/TransY = 0. cm
+d:Ge/SurfMap/TransZ = 14.75 cm
+b:Ge/SurfMap/IsVolumetricallyDivided = "True"
+i:Ge/SurfMap/XBins = 100
+i:Ge/SurfMap/YBins = 100
+i:Ge/SurfMap/ZBins = 1
+s:Sc/SurfMap/Quantity = "DoseToMedium"
+s:Sc/SurfMap/Component = "SurfMap"
+b:Sc/SurfMap/PreCalculateStoppingPowerRatios = "True"
+s:Sc/SurfMap/OutputFile = Ge/OutputDir + "MapaSuperficial"
+s:Sc/SurfMap/OutputType = "csv"
+s:Sc/SurfMap/IfOutputFileAlreadyExists = "Overwrite"
+sv:Sc/SurfMap/Report = 4 "Sum" "Mean" "Standard_Deviation" "Count_In_Bin"

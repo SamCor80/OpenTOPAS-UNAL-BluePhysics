@@ -1,25 +1,32 @@
-# SIMULACIÓN COBALTO-60 - SIN DETECTOR
-
-# El propósito de la presente simulación es simular un procedimiento de calibración dosimétrica usando un haz de referencia producido por una fuente de Co-60, El haz de referencia irradia un cubo de agua de 30x30x30 cm3 a distintas distancias entre la fuente y la superficie (SSD) y con diferentes tamaños de campo incidente
+# SIMULACIÓN LINAC - SIN DETECTOR
 
 # INCLUDES:
 
 # Geometrías:
+
 includeFile = Includes/Geometries/Jaws.txt # Mandíbulas
 #includeFile = Includes/Geometries/MLC.txt # Colimador multihoja
-includeFile = Includes/Geometries/BodyFlex_M317.txt # Detector BluePhysics M317
+#includeFile = Includes/Geometries/BodyFlex_M317.txt # Detector BluePhysics M317
 includeFile = Includes/Geometries/WaterPhantomBox.txt # Fantoma - Cubo
 #includeFile = Includes/Geometries/WaterPhantomPTW_41023.txt # Fantoma - PTW Type 41023
 
 # Fuente:
-includeFile = Includes/Source/PhaseSpaceSource.txt
+
+#includeFile = Includes/Source/PhaseSpaceSource_Individual.txt  # Implementación de espacios de fase individuales
+includeFile = Includes/Source/PhaseSpaceSource_Multiple.txt  # Implementación múltiple de espacios de fase
 
 # Scoring:
-#includeFile = Includes/Scoring/PhaseSpaceScoring.txt
+
+includeFile = Includes/Scoring/PhaseSpaceScoring.txt
+
+# Técnicas de Reducción de Varianza:
+
+#includeFile = Includes/VarianceReductionTechniques/SplittingBiasing.txt
 
 # CONFIGURACIÓN:
 
 # Configuración Gráfica:
+
 s:Gr/ViewA/Type = "OpenGL"
 iv:Gr/Color/TransparentRed = 4 255 0 255 200
 iv:Gr/Color/TransparentBlue = 4 0 0 255 200
@@ -31,19 +38,21 @@ d:Gr/ViewA/Phi = 0. deg
 s:Gr/ViewA/Projection = "Perspective"
 d:Gr/ViewA/PerspectiveAngle = 0. deg
 b:Gr/ViewA/IncludeAxes = "True"
-d:Gr/ViewA/AxesSize = 1. cm
+d:Gr/ViewA/AxesSize = 10. cm
 s:Gr/ViewA/AxesComponent = "World"
 
 # Física:
+
 sv:Ph/Default/Modules = 1 "g4em-standard_opt4"
 
 # Control General:
+
 i:Ts/Seed = 1
 i:Ts/ShowHistoryCountAtInterval = 100000
-b:Gr/Enable = "True"
-b:Ts/UseQt = "True" # Cambiar a "False" para desactivar la Interfaz Gráfica
-#b:Gr/Enable = "False"
-#b:Ts/UseQt = "False"
+#b:Gr/Enable = "True"
+#b:Ts/UseQt = "True" # Cambiar a "False" para desactivar la Interfaz Gráfica
+b:Gr/Enable = "False"
+b:Ts/UseQt = "False"
 i:Ts/NumberOfThreads = 0
 b:Ts/ShowCPUTime = "True"
 
@@ -55,7 +64,42 @@ d:Ge/World/LZ = 5. m
 b:Ge/World/Invisible = "True"
 
 # Configuración Espacial:
+
 d:Ge/SSD = 100. cm
+dc:Ge/SecondaryColimationPosition = 27.5 cm
+d:Ge/JawsX/SourceToUpstreamSurfaceDistance = Ge/SecondaryColimationPosition cm
+d:Ge/JawsY/SourceToUpstreamSurfaceDistance = Ge/JawsX/SourceToUpstreamSurfaceDistance + 7.81 cm
+d:Ge/MLC/SourceToUpstreamSurfaceDistance = Ge/JawsY/SourceToUpstreamSurfaceDistance + 7.81 cm
+# --------------------------------------------------
+# Apertura de la colimación secundaria:
+## 20x20cm:
+#d:Ge/JawsX/NegativeFieldSetting = -10. cm
+#d:Ge/JawsX/PositiveFieldSetting = 10. cm
+#d:Ge/JawsY/NegativeFieldSetting = -10. cm
+#d:Ge/JawsY/PositiveFieldSetting = 10. cm
+#dv:Ge/MLC/NegativeFieldSetting = 62 0. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10 -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. 0. cm
+#dv:Ge/MLC/PositiveFieldSetting = 62 0. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 0. cm
+## 10x10cm:
+d:Ge/JawsX/NegativeFieldSetting = -5. cm
+d:Ge/JawsX/PositiveFieldSetting = 5. cm
+d:Ge/JawsY/NegativeFieldSetting = -5. cm
+d:Ge/JawsY/PositiveFieldSetting = 5. cm
+#dv:Ge/MLC/NegativeFieldSetting = 62 0. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10 -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. 0. cm
+#dv:Ge/MLC/PositiveFieldSetting = 62 0. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 0. cm
+## 5x5cm:
+#d:Ge/JawsX/NegativeFieldSetting = -2.5 cm
+#d:Ge/JawsX/PositiveFieldSetting = 2.5 cm
+#d:Ge/JawsY/NegativeFieldSetting = -2.5 cm
+#d:Ge/JawsY/PositiveFieldSetting = 2.5 cm
+#dv:Ge/MLC/NegativeFieldSetting = 62 0. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10 -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. 0. cm
+#dv:Ge/MLC/PositiveFieldSetting = 62 0. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 0. cm
+## 1x1cm:
+#d:Ge/JawsX/NegativeFieldSetting = -0.5 cm
+#d:Ge/JawsX/PositiveFieldSetting = 0.5 cm
+#d:Ge/JawsY/NegativeFieldSetting = -0.5 cm
+#d:Ge/JawsY/PositiveFieldSetting = 0.5 cm
+#dv:Ge/MLC/NegativeFieldSetting = 62 0. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10 -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. 0. cm
+#dv:Ge/MLC/PositiveFieldSetting = 62 0. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 0. cm
 
 # SISTEMAS DE COORDENADAS - IEC 61217 (2011):
 

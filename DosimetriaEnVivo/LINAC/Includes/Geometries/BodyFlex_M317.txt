@@ -8,9 +8,9 @@ d:Ge/BodyFlexM317/TransY = 0. mm
 d:Ge/BodyFlexM317/TransZ = 0. mm
 
 # Body
-#includeFile = Includes/Geometries/BodyFlexModel317/Body.txt
+includeFile = Includes/Geometries/BodyFlexModel317/Body.txt
 # Cap
-#includeFile = Includes/Geometries/BodyFlexModel317/Cap.txt
+includeFile = Includes/Geometries/BodyFlexModel317/Cap.txt
 # Detector
 includeFile = Includes/Geometries/BodyFlexModel317/Detector.txt
 # Detector Optic Fiber
@@ -20,7 +20,7 @@ includeFile = Includes/Geometries/BodyFlexModel317/CherenkovOpticFiber.txt
 # Jacket
 includeFile = Includes/Geometries/BodyFlexModel317/Jacket.txt
 # Liquid
-#includeFile = Includes/Geometries/BodyFlexModel317/Liquid.txt
+includeFile = Includes/Geometries/BodyFlexModel317/Liquid.txt
 
 
 
