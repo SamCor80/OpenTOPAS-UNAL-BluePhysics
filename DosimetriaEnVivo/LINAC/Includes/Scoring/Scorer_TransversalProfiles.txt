@@ -1,0 +1,51 @@
+#s:Ge/Message = "Results/"
+
+# Perfil transversal X
+s:Ge/PerfilX/Type = "TsBox"
+s:Ge/PerfilX/Parent = "IEC_P"
+b:Ge/PerfilX/IsParallel = "True"
+s:Ge/PerfilX/ParallelWorldName = "ScoringWorld_PerfilX"
+s:Ge/PerfilX/Color = "red"
+d:Ge/PerfilX/HLX = 10. cm
+d:Ge/PerfilX/HLY = 2.5 mm
+d:Ge/PerfilX/HLZ = 2.5 mm
+d:Ge/PerfilX/TransX = 0. cm
+d:Ge/PerfilX/TransY = 0. cm
+d:Ge/PerfilX/TransZ = 10. cm
+b:Ge/PerfilX/IsVolumetricallyDivided = "True"
+i:Ge/PerfilX/XBins = 200
+i:Ge/PerfilX/YBins = 1
+i:Ge/PerfilX/ZBins = 1
+s:Sc/PerfilX/Quantity = "DoseToMedium"
+s:Sc/PerfilX/Component = "PerfilX"
+b:Sc/PerfilX/PreCalculateStoppingPowerRatios = "True"
+b:Sc/PerfilX/PropagateToChildren = "True"
+s:Sc/PerfilX/OutputFile = Ge/OutputDir + "PerfilX"
+s:Sc/PerfilX/OutputType = "csv"
+s:Sc/PerfilX/IfOutputFileAlreadyExists = "Overwrite"
+sv:Sc/PerfilX/Report = 4 "Sum" "Mean" "Standard_Deviation" "Count_In_Bin"
+
+# Perfil transversal Y
+s:Ge/PerfilY/Type = "TsBox"
+s:Ge/PerfilY/Parent = "IEC_P"
+b:Ge/PerfilY/IsParallel = "True"
+s:Ge/PerfilY/ParallelWorldName = "ScoringWorld_PerfilY"
+s:Ge/PerfilY/Color = "green"
+d:Ge/PerfilY/HLX = 2.5 mm
+d:Ge/PerfilY/HLY = 10. cm
+d:Ge/PerfilY/HLZ = 2.5 mm
+d:Ge/PerfilY/TransX = 0. cm
+d:Ge/PerfilY/TransY = 0. cm
+d:Ge/PerfilY/TransZ = 10. cm
+b:Ge/PerfilY/IsVolumetricallyDivided = "True"
+i:Ge/PerfilY/XBins = 1
+i:Ge/PerfilY/YBins = 200
+i:Ge/PerfilY/ZBins = 1
+s:Sc/PerfilY/Quantity = "DoseToMedium"
+s:Sc/PerfilY/Component = "PerfilY"
+b:Sc/PerfilY/PreCalculateStoppingPowerRatios = "True"
+b:Sc/PerfilY/PropagateToChildren = "True"
+s:Sc/PerfilY/OutputFile = Ge/OutputDir + "PerfilY"
+s:Sc/PerfilY/OutputType = "csv"
+s:Sc/PerfilY/IfOutputFileAlreadyExists = "Overwrite"
+sv:Sc/PerfilY/Report = 4 "Sum" "Mean" "Standard_Deviation" "Count_In_Bin"

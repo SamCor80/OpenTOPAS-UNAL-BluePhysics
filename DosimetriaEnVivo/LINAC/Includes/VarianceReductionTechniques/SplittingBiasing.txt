@@ -1,0 +1,114 @@
+# VRT: Importance Sampling
+
+
+b:Vr/UseVarianceReduction = "False"
+
+s:Ge/VrtParallelWorld/Type         = "TsBox"
+s:Ge/VrtParallelWorld/Parent       = "World"
+d:Ge/VrtParallelWorld/HLX          = 2. m
+d:Ge/VrtParallelWorld/HLY          = 2. m
+d:Ge/VrtParallelWorld/HLZ          = 2. m
+b:Ge/VrtParallelWorld/IsParallel   = "True"
+b:Ge/VrtParallelWorld/Invisible    = "True"
+
+d:Ge/BiasingComponent/HLX = 15. cm
+d:Ge/BiasingComponent/HLY = 15. cm
+d:Ge/BiasingSubHLZ = 1. cm
+
+# BiasingSubComponent1
+s:Ge/BiasingSubComp1/Type = "TsBox"
+s:Ge/BiasingSubComp1/Parent = "VrtParallelWorld"
+d:Ge/BiasingSubComp1/HLX = Ge/BiasingComponent/HLX cm
+d:Ge/BiasingSubComp1/HLY = Ge/BiasingComponent/HLY cm
+d:Ge/BiasingSubComp1/HLZ = Ge/BiasingSubHLZ cm
+d:Ge/BiasingSubComp1/TransX = 0. cm
+d:Ge/BiasingSubComp1/TransY = 0. cm
+d:Ge/BiasingSubComp1/TransZ = 47. cm
+d:Ge/BiasingSubComp1/RotX = 0. deg
+d:Ge/BiasingSubComp1/RotY = 0. deg
+d:Ge/BiasingSubComp1/RotZ = 0. deg
+b:Ge/BiasingSubComp1/IsParallel = "True"
+
+# BiasingSubComponent2
+s:Ge/BiasingSubComp2/Type = "TsBox"
+s:Ge/BiasingSubComp2/Parent = "VrtParallelWorld"
+d:Ge/BiasingSubComp2/HLX = Ge/BiasingComponent/HLX cm
+d:Ge/BiasingSubComp2/HLY = Ge/BiasingComponent/HLY cm
+d:Ge/BiasingSubComp2/HLZ = Ge/BiasingSubHLZ cm
+d:Ge/BiasingSubComp2/TransX = 0. cm
+d:Ge/BiasingSubComp2/TransY = 0. cm
+d:Ge/BiasingSubComp2/TransZ = 45. cm
+d:Ge/BiasingSubComp2/RotX = 0. deg
+d:Ge/BiasingSubComp2/RotY = 0. deg
+d:Ge/BiasingSubComp2/RotZ = 0. deg
+b:Ge/BiasingSubComp2/IsParallel = "True"
+
+# BiasingSubComponent3
+s:Ge/BiasingSubComp3/Type = "TsBox"
+s:Ge/BiasingSubComp3/Parent = "VrtParallelWorld"
+d:Ge/BiasingSubComp3/HLX = Ge/BiasingComponent/HLX cm
+d:Ge/BiasingSubComp3/HLY = Ge/BiasingComponent/HLY cm
+d:Ge/BiasingSubComp3/HLZ = Ge/BiasingSubHLZ cm
+d:Ge/BiasingSubComp3/TransX = 0. cm
+d:Ge/BiasingSubComp3/TransY = 0. cm
+d:Ge/BiasingSubComp3/TransZ = 43. cm
+d:Ge/BiasingSubComp3/RotX = 0. deg
+d:Ge/BiasingSubComp3/RotY = 0. deg
+d:Ge/BiasingSubComp3/RotZ = 0. deg
+b:Ge/BiasingSubComp3/IsParallel = "True"
+
+# BiasingSubComponent4
+s:Ge/BiasingSubComp4/Type = "TsBox"
+s:Ge/BiasingSubComp4/Parent = "VrtParallelWorld"
+d:Ge/BiasingSubComp4/HLX = Ge/BiasingComponent/HLX cm
+d:Ge/BiasingSubComp4/HLY = Ge/BiasingComponent/HLY cm
+d:Ge/BiasingSubComp4/HLZ = Ge/BiasingSubHLZ cm
+d:Ge/BiasingSubComp4/TransX = 0. cm
+d:Ge/BiasingSubComp4/TransY = 0. cm
+d:Ge/BiasingSubComp4/TransZ = 41. cm
+d:Ge/BiasingSubComp4/RotX = 0. deg
+d:Ge/BiasingSubComp4/RotY = 0. deg
+d:Ge/BiasingSubComp4/RotZ = 0. deg
+b:Ge/BiasingSubComp4/IsParallel = "True"
+
+# BiasingSubComponent5
+s:Ge/BiasingSubComp5/Type = "TsBox"
+s:Ge/BiasingSubComp5/Parent = "VrtParallelWorld"
+d:Ge/BiasingSubComp5/HLX = Ge/BiasingComponent/HLX cm
+d:Ge/BiasingSubComp5/HLY = Ge/BiasingComponent/HLY cm
+d:Ge/BiasingSubComp5/HLZ = Ge/BiasingSubHLZ cm
+d:Ge/BiasingSubComp5/TransX = 0. cm
+d:Ge/BiasingSubComp5/TransY = 0. cm
+d:Ge/BiasingSubComp5/TransZ = 39. cm
+d:Ge/BiasingSubComp5/RotX = 0. deg
+d:Ge/BiasingSubComp5/RotY = 0. deg
+d:Ge/BiasingSubComp5/RotZ = 0. deg
+b:Ge/BiasingSubComp5/IsParallel = "True"
+
+# BiasingSubComponent6
+s:Ge/BiasingSubComp6/Type = "TsBox"
+s:Ge/BiasingSubComp6/Parent = "VrtParallelWorld"
+d:Ge/BiasingSubComp6/HLX = Ge/BiasingComponent/HLX cm
+d:Ge/BiasingSubComp6/HLY = Ge/BiasingComponent/HLY cm
+d:Ge/BiasingSubComp6/HLZ = Ge/BiasingSubHLZ cm
+d:Ge/BiasingSubComp6/TransX = 0. cm
+d:Ge/BiasingSubComp6/TransY = 0. cm
+d:Ge/BiasingSubComp6/TransZ = 37. cm
+d:Ge/BiasingSubComp6/RotX = 0. deg
+d:Ge/BiasingSubComp6/RotY = 0. deg
+d:Ge/BiasingSubComp6/RotZ = 0. deg
+b:Ge/BiasingSubComp6/IsParallel = "True"
+ 
+s:Vr/ParticleSplit/Type = "ImportanceSampling"
+uv:Vr/ParticleSplit/ImportanceValues = 6 2 4 8 8 8 8
+s:Vr/ParticleSplit/Component = "VrtParallelWorld"
+sv:Vr/ParticleSplit/SubComponents = 6 "BiasingSubComp1" "BiasingSubComp2" "BiasingSubComp3" "BiasingSubComp4" "BiasingSubComp5" "BiasingSubComp6"
+b:Vr/ParticleSplit/Active = "True"
+sv:Vr/ParticleSplit/ParticleName = 1 "gamma"
+
+s:Sc/TestCount/Quantity = "SurfaceTrackCount"
+s:Sc/TestCount/Component = "BiasingSubComp6"
+s:Sc/TestCount/Surface = "BiasingSubComp6/ZMinusSurface"
+sv:Sc/TestCount/OnlyIncludeParticlesNamed = 1 "gamma"
+s:Sc/TestCount/OutputFile = "Conteo_Fotones"
+s:Sc/TestCount/IfOutputFileAlreadyExists = "Overwrite"

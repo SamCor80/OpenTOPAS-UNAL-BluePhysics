@@ -1,0 +1,78 @@
+# Archivo de parámetros donde se define la fuente combinada a partir de los
+# 6 archivos de phase space del Varian TrueBeam 6MV del IAEA.
+# Todas las fuentes comparten el mismo componente de posicionamiento
+# (PhSpComponent) de modo que inyectan partículas en la misma región espacial.
+ 
+# -------- Componente de posicionamiento (uno solo, compartido) --------
+s:Ge/PhSpComponent/Type   = "Group"
+s:Ge/PhSpComponent/Parent = "IEC_B"
+d:Ge/PhSpComponent/TransX = 0. cm
+d:Ge/PhSpComponent/TransY = 0. cm
+dc:Ge/PhSpComponent/TransZ = 100. cm
+d:Ge/PhSpComponent/RotX   = 180. deg
+ 
+# -------- PhaseSpace 01 --------
+s:So/PhSp01/Type                                   = "PhaseSpace"
+s:So/PhSp01/Component                              = "PhSpComponent"
+s:So/PhSp01/PhaseSpaceFileName                     = "PhaseSpaces/Varian_TrueBeam_6MV/Varian_TrueBeam6MV_01"
+b:So/PhSp01/PhaseSpacePreCheck                     = "False"
+i:So/PhSp01/PhaseSpaceMultipleUse                  = 0
+b:So/PhSp01/LimitedAssumeEveryParticleIsNewHistory = "True"
+#b:So/PhSp01/LimitedAssumeFirstParticleIsNewHistory = "True"
+#b:So/PhSp01/LimitedAssumePhotonIsNewHistory        = "True"
+i:So/PhSp01/NumberOfHistoriesInRun                 = 252377700
+ 
+# -------- PhaseSpace 02 --------
+s:So/PhSp02/Type                                   = "PhaseSpace"
+s:So/PhSp02/Component                              = "PhSpComponent"
+s:So/PhSp02/PhaseSpaceFileName                     = "PhaseSpaces/Varian_TrueBeam_6MV/Varian_TrueBeam6MV_02"
+b:So/PhSp02/PhaseSpacePreCheck                     = "False"
+i:So/PhSp02/PhaseSpaceMultipleUse                  = 0
+b:So/PhSp02/LimitedAssumeEveryParticleIsNewHistory = "True"
+#b:So/PhSp02/LimitedAssumeFirstParticleIsNewHistory = "True"
+#b:So/PhSp02/LimitedAssumePhotonIsNewHistory        = "True"
+i:So/PhSp02/NumberOfHistoriesInRun                 = 252384224
+ 
+# -------- PhaseSpace 03 --------
+s:So/PhSp03/Type                                   = "PhaseSpace"
+s:So/PhSp03/Component                              = "PhSpComponent"
+s:So/PhSp03/PhaseSpaceFileName                     = "PhaseSpaces/Varian_TrueBeam_6MV/Varian_TrueBeam6MV_03"
+b:So/PhSp03/PhaseSpacePreCheck                     = "False"
+i:So/PhSp03/PhaseSpaceMultipleUse                  = 0
+b:So/PhSp03/LimitedAssumeEveryParticleIsNewHistory = "True"
+#b:So/PhSp03/LimitedAssumeFirstParticleIsNewHistory = "True"
+#b:So/PhSp03/LimitedAssumePhotonIsNewHistory        = "True"
+i:So/PhSp03/NumberOfHistoriesInRun                 = 252302569
+ 
+# -------- PhaseSpace 04 --------
+s:So/PhSp04/Type                                   = "PhaseSpace"
+s:So/PhSp04/Component                              = "PhSpComponent"
+s:So/PhSp04/PhaseSpaceFileName                     = "PhaseSpaces/Varian_TrueBeam_6MV/Varian_TrueBeam6MV_04"
+b:So/PhSp04/PhaseSpacePreCheck                     = "False"
+i:So/PhSp04/PhaseSpaceMultipleUse                  = 0
+b:So/PhSp04/LimitedAssumeEveryParticleIsNewHistory = "True"
+#b:So/PhSp04/LimitedAssumeFirstParticleIsNewHistory = "True"
+#b:So/PhSp04/LimitedAssumePhotonIsNewHistory        = "True"
+i:So/PhSp04/NumberOfHistoriesInRun                 = 252477333
+ 
+# -------- PhaseSpace 05 --------
+s:So/PhSp05/Type                                   = "PhaseSpace"
+s:So/PhSp05/Component                              = "PhSpComponent"
+s:So/PhSp05/PhaseSpaceFileName                     = "PhaseSpaces/Varian_TrueBeam_6MV/Varian_TrueBeam6MV_05"
+b:So/PhSp05/PhaseSpacePreCheck                     = "False"
+i:So/PhSp05/PhaseSpaceMultipleUse                  = 0
+b:So/PhSp05/LimitedAssumeEveryParticleIsNewHistory = "True"
+#b:So/PhSp05/LimitedAssumeFirstParticleIsNewHistory = "True"
+#b:So/PhSp05/LimitedAssumePhotonIsNewHistory        = "True"
+i:So/PhSp05/NumberOfHistoriesInRun                 = 252140418
+ 
+# -------- PhaseSpace 06 --------
+s:So/PhSp06/Type                                   = "PhaseSpace"
+s:So/PhSp06/Component                              = "PhSpComponent"
+s:So/PhSp06/PhaseSpaceFileName                     = "PhaseSpaces/Varian_TrueBeam_6MV/Varian_TrueBeam6MV_06"
+b:So/PhSp06/PhaseSpacePreCheck                     = "False"
+i:So/PhSp06/PhaseSpaceMultipleUse                  = 0
+b:So/PhSp06/LimitedAssumeEveryParticleIsNewHistory = "True"
+#b:So/PhSp06/LimitedAssumeFirstParticleIsNewHistory = "True"
+#b:So/PhSp06/LimitedAssumePhotonIsNewHistory        = "True"
+i:So/PhSp06/NumberOfHistoriesInRun                 = 252451146

@@ -1,0 +1,27 @@
+#s:Ge/Message = "Results/"
+
+# PDD
+s:Ge/PDD/Type = "TsBox"
+s:Ge/PDD/Parent = "IEC_P"
+b:Ge/PDD/IsParallel = "True"
+s:Ge/PDD/ParallelWorldName = "ScoringWorld_PDD"
+s:Ge/PDD/Color = "blue"
+d:Ge/PDD/HLX = 2.5 mm
+d:Ge/PDD/HLY = 2.5 mm
+d:Ge/PDD/HLZ = 15.5 cm
+d:Ge/PDD/TransX = 0. cm
+d:Ge/PDD/TransY = 0. cm
+d:Ge/PDD/TransZ = 0.5 cm
+d:Ge/PDD/RotX = 180. deg
+b:Ge/PDD/IsVolumetricallyDivided = "True"
+i:Ge/PDD/XBins = 1
+i:Ge/PDD/YBins = 1
+i:Ge/PDD/ZBins = 310
+s:Sc/PDD/Quantity = "DoseToMedium"
+s:Sc/PDD/Component = "PDD"
+b:Sc/PDD/PreCalculateStoppingPowerRatios = "True"
+b:Sc/PDD/PropagateToChildren = "True"
+s:Sc/PDD/OutputFile = Ge/OutputDir + "PDD"
+s:Sc/PDD/OutputType = "csv"
+s:Sc/PDD/IfOutputFileAlreadyExists = "Overwrite"
+sv:Sc/PDD/Report = 4 "Sum" "Mean" "Standard_Deviation" "Count_In_Bin"
