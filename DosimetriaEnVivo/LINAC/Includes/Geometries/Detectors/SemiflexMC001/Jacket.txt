@@ -1,0 +1,36 @@
+# ============================================================================
+# Item 5 - Jacket (polietileno, IFO).  Plano: 1,2 y 6 (F1).
+# Ø2.20 (r 1.100). Entra por la punta del cuerpo (Z -39.20) y termina 5.00 bajo
+# el coupler, en Z -8.00.  Dentro lleva las dos fibras Ø0.25 (items 6, 7).
+#
+# El jacket cruza el límite cilindro/cono del cuerpo (Z = -29.20), que también
+# separa la resina R1 (bore) de R2 (agujero del cono). Para respetar la
+# contención física sin solapes entre hermanos, el jacket se parte en:
+#   JacketA: Z -29.200 .. -8.000   hijo de ResinR1  (HL 10.60, cz_glob -18.60)
+#   JacketB: Z -39.200 .. -29.200  hijo de ResinR2  (HL  5.00, cz_glob -34.20)
+# Las fibras rectas (F4/F5) cuelgan de estos tramos (ver Fibres.txt).
+# ============================================================================
+
+# ------- JacketA: tramo en el bore (dentro de ResinR1) -----------------------
+# ResinR1 centro Z -16.10 -> JacketA cz_glob -18.60 rel = -2.50.
+s:Ge/SemiflexMC001/JacketA/Parent        = "SemiflexMC001/ResinR1"
+s:Ge/SemiflexMC001/JacketA/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/JacketA/Material      = "Polyethylene"
+d:Ge/SemiflexMC001/JacketA/RMin          = 0. mm
+d:Ge/SemiflexMC001/JacketA/RMax          = 1.10 mm
+d:Ge/SemiflexMC001/JacketA/HL            = 10.60 mm
+d:Ge/SemiflexMC001/JacketA/TransZ        = -2.50 mm
+s:Ge/SemiflexMC001/JacketA/Color         = "blue"
+s:Ge/SemiflexMC001/JacketA/DrawingStyle  = "Solid"
+
+# ------- JacketB: tramo en el agujero del cono (dentro de ResinR2) -----------
+# ResinR2 centro Z -34.20 -> JacketB cz_glob -34.20 rel = 0.00.
+s:Ge/SemiflexMC001/JacketB/Parent        = "SemiflexMC001/ResinR2"
+s:Ge/SemiflexMC001/JacketB/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/JacketB/Material      = "Polyethylene"
+d:Ge/SemiflexMC001/JacketB/RMin          = 0. mm
+d:Ge/SemiflexMC001/JacketB/RMax          = 1.10 mm
+d:Ge/SemiflexMC001/JacketB/HL            = 5.00 mm
+d:Ge/SemiflexMC001/JacketB/TransZ        = 0. mm
+s:Ge/SemiflexMC001/JacketB/Color         = "blue"
+s:Ge/SemiflexMC001/JacketB/DrawingStyle  = "Solid"

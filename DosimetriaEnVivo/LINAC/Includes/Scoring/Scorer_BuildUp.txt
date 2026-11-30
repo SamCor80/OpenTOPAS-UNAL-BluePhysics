@@ -1,0 +1,134 @@
+# ============================================================================
+# SCORER DE BUILD-UP: DOSIS Y KERMA vs PROFUNDIDAD EN LA INTERFAZ AIRE/AGUA
+# (Objetivo 2: fisica de la dosis cerca de la interfaz aire/agua)
+# ----------------------------------------------------------------------------
+# Proposito: resolver la curva de acumulacion de dosis (build-up) alrededor de
+# la superficie del agua, donde NO hay equilibrio electronico (CPE) y la dosis
+# cambia muy rapido con la profundidad. La columna SOBRESALE 5 mm en AIRE (por
+# encima de la superficie) para capturar la TRANSICION completa aire -> agua, no
+# solo el lado del agua.
+#
+# POR QUE SIN DETECTOR: cerca de la superficie el detector fisico MIENTE (su
+# propio plastico genera build-up, desplaza agua y su punto efectivo es
+# incierto). La fisica de la interfaz -lo que recibe el paciente- se mide con un
+# scorer VIRTUAL en mundo paralelo (IsParallel = True), que NO perturba el campo.
+# No incluyas el detector (SemiflexMC001.txt) al usar este scorer.
+#
+# MAGNITUDES sobre la MISMA columna:
+#   * DoseToMedium  -> energia realmente DEPOSITADA por electrones (dosis al
+#                      material propio de cada bin). Curva de build-up real.
+#   * DoseToWater   -> dosis equivalente en AGUA en el mismo punto. Continuidad
+#                      con el PDD y comparacion de medio.
+#   * EnergyFluence (gamma) -> fluencia de energia de FOTONES (Psi). BASE del
+#                      KERMA de colision, que se obtiene POST-PROCESANDO como
+#                      K_col = Psi x (mu_en/rho). Ver la nota del scorer 3.
+# La divergencia dosis vs kerma hace VISIBLE la falta de equilibrio electronico
+# (CPE): en el build-up la dosis es menor que el kerma y convergen hacia d_max.
+#
+# GEOMETRIA: columna fina (2.5 x 2.5 mm^2) a lo largo del eje del haz. Cubre de
+# -5 mm (aire, sobre la superficie) a +20 mm (profundidad en agua) = 25 mm, con
+# bins de 0.2 mm -> 125 bins. Cuelga de IEC_P (no de Phantom) porque abarca aire
+# Y agua: como volumen paralelo toma la masa del mundo real que ocupa cada bin.
+#
+# CONVENCION DE PROFUNDIDAD (IEC 61217 / TRS-398): la superficie de entrada del
+# agua esta en Z = +15 cm (cubo). Profundidad d -> Z = 15 - d. El bin de aire a
+# -5 mm esta en Z = +15.5 cm; el fondo a +20 mm en Z = +13.0 cm.
+#
+# RESTRICCION TOPAS 4.0: cada scorer define su propio prefijo internamente
+# (un include no puede leer un parametro del Main en el lado derecho).
+# ============================================================================
+
+# ---- Referencia de superficie y extension (EDITABLE para otros fantomas) ----
+d:Ge/BU/WaterEntranceZ = 15.  cm   # cara de entrada del agua (cubo: +15 cm)
+d:Ge/BU/AirMargin      = 0.5  cm   # cuanto SOBRESALE la columna en aire (+Z)
+d:Ge/BU/DepthInWater   = 2.0  cm   # cuanto penetra la columna en agua (-Z)
+# Media altura total de la columna = (AirMargin + DepthInWater)/2. Precalculado
+# (TOPAS no admite expresiones mixtas con + y / a la vez). Con 0.5 + 2.0 = 2.5:
+d:Ge/BU/ColumnHL       = 1.25 cm   # = (0.5 + 2.0)/2  -> columna total 25 mm
+# Centro de la columna: desplazado respecto a la superficie. El borde superior
+# (en aire) esta en WaterEntranceZ + AirMargin; el centro queda ColumnHL por
+# debajo de ese borde:  Z_centro = WaterEntranceZ + AirMargin - ColumnHL.
+d:Ge/BU/TopZ           = Ge/BU/WaterEntranceZ + Ge/BU/AirMargin cm  # borde superior (aire)
+d:Ge/BU/CenterZ        = Ge/BU/TopZ - Ge/BU/ColumnHL cm             # centro de la columna
+
+# ---- Geometria de la columna -----------------------------------------------
+s:Ge/BuildUp/Type   = "TsBox"
+s:Ge/BuildUp/Parent = "IEC_P"
+b:Ge/BuildUp/IsParallel        = "True"
+s:Ge/BuildUp/ParallelWorldName = "ScoringWorld_BuildUp"
+s:Ge/BuildUp/Color  = "orange"
+d:Ge/BuildUp/HLX = 1.25 mm
+d:Ge/BuildUp/HLY = 1.25 mm
+d:Ge/BuildUp/HLZ = Ge/BU/ColumnHL cm
+d:Ge/BuildUp/TransX = 0. cm
+d:Ge/BuildUp/TransY = 0. cm
+d:Ge/BuildUp/TransZ = Ge/BU/CenterZ cm
+b:Ge/BuildUp/IsVolumetricallyDivided = "True"
+i:Ge/BuildUp/XBins = 1
+i:Ge/BuildUp/YBins = 1
+i:Ge/BuildUp/ZBins = 125          # 125 bins x 0.2 mm = 25 mm (5 mm aire + 20 mm agua)
+
+# ---- Punto de anclaje para los EJES (centro en la SUPERFICIE del agua) ------
+# Los ejes nativos se anclan en el CENTRO de un componente. Para que su origen
+# caiga en la superficie (profundidad 0), se crea este punto invisible en
+# Z = WaterEntranceZ sobre el eje del haz. Es solo una referencia visual.
+s:Ge/BUSurfaceMark/Parent = "IEC_P"
+s:Ge/BUSurfaceMark/Type   = "TsBox"
+b:Ge/BUSurfaceMark/IsParallel        = "True"
+s:Ge/BUSurfaceMark/ParallelWorldName = "AxesWorld"
+d:Ge/BUSurfaceMark/HLX = 0.01 mm
+d:Ge/BUSurfaceMark/HLY = 0.01 mm
+d:Ge/BUSurfaceMark/HLZ = 0.01 mm
+d:Ge/BUSurfaceMark/TransX = 0. cm
+d:Ge/BUSurfaceMark/TransY = 0. cm
+d:Ge/BUSurfaceMark/TransZ = Ge/BU/WaterEntranceZ cm
+b:Ge/BUSurfaceMark/Invisible = "True"
+
+# ---- Scorer 1: DOSIS AL MEDIO (energia depositada) --------------------------
+s:Sc/BuildUpDose/Prefix    = "Results/BuildUp_"
+s:Sc/BuildUpDose/Quantity  = "DoseToMedium"
+s:Sc/BuildUpDose/Component = "BuildUp"
+b:Sc/BuildUpDose/PreCalculateStoppingPowerRatios = "True"
+s:Sc/BuildUpDose/OutputFile = Sc/BuildUpDose/Prefix + "DoseToMedium"
+s:Sc/BuildUpDose/OutputType = "csv"
+s:Sc/BuildUpDose/IfOutputFileAlreadyExists = "Overwrite"
+sv:Sc/BuildUpDose/Report = 4 "Sum" "Mean" "Standard_Deviation" "Count_In_Bin"
+
+# ---- Scorer 2: DOSIS A AGUA (conversion por stopping-power) -----------------
+s:Sc/BuildUpDoseWater/Prefix    = "Results/BuildUp_"
+s:Sc/BuildUpDoseWater/Quantity  = "DoseToWater"
+s:Sc/BuildUpDoseWater/Component = "BuildUp"
+b:Sc/BuildUpDoseWater/PreCalculateStoppingPowerRatios = "True"
+s:Sc/BuildUpDoseWater/OutputFile = Sc/BuildUpDoseWater/Prefix + "DoseToWater"
+s:Sc/BuildUpDoseWater/OutputType = "csv"
+s:Sc/BuildUpDoseWater/IfOutputFileAlreadyExists = "Overwrite"
+sv:Sc/BuildUpDoseWater/Report = 4 "Sum" "Mean" "Standard_Deviation" "Count_In_Bin"
+
+# ---- Scorer 3: FLUENCIA DE ENERGIA DE FOTONES (base del KERMA) --------------
+# EnergyFluence = suma de (longitud de traza x energia) / volumen = Psi, la
+# fluencia de energia [MeV/mm2 por historia, segun unidades de TOPAS]. Filtrada
+# a "gamma" para quedarnos con la fluencia de FOTONES (el kerma relevante aqui es
+# el de fotones). Es la MATERIA PRIMA del kerma de colision:
+#       K_col(z) = Psi_foton(z) x (mu_en/rho)(E)
+# ============================================================================
+#  >>> PENDIENTE DE POST-PROCESADO (KERMA)  <<<
+#  Este scorer entrega Psi (fluencia de energia de fotones) por bin de
+#  profundidad. Para obtener el KERMA DE COLISION hay que multiplicar, FUERA de
+#  TOPAS, por el coeficiente masico de absorcion de energia (mu_en/rho) del
+#  material de cada bin (AIRE en los bins que sobresalen, AGUA en el resto),
+#  evaluado para el espectro del haz 6 MV.
+#  MATIZ IMPORTANTE: mu_en/rho depende de la ENERGIA del foton; este scorer
+#  acumula Psi TOTAL (integrada en energia). Para un kerma riguroso conviene, en
+#  una version futura, o bien anadir un scorer espectral (binned en energia, via
+#  OutputType Root/Xml con HistogramMin/Max/Bins), o bien usar un mu_en/rho
+#  EFECTIVO promediado sobre el espectro del TrueBeam 6 MV. Documentar la eleccion.
+#  Tablas mu_en/rho: NIST XCOM / ICRU. Ver tambien Docs/CAMBIOS_RECIENTES.md.
+# ============================================================================
+s:Sc/BuildUpEnergyFluence/Prefix    = "Results/BuildUp_"
+s:Sc/BuildUpEnergyFluence/Quantity  = "EnergyFluence"
+s:Sc/BuildUpEnergyFluence/Component = "BuildUp"
+sv:Sc/BuildUpEnergyFluence/OnlyIncludeParticlesNamed = 1 "gamma"   # solo fotones
+s:Sc/BuildUpEnergyFluence/OutputFile = Sc/BuildUpEnergyFluence/Prefix + "EnergyFluencePhotons"
+s:Sc/BuildUpEnergyFluence/OutputType = "csv"
+s:Sc/BuildUpEnergyFluence/IfOutputFileAlreadyExists = "Overwrite"
+sv:Sc/BuildUpEnergyFluence/Report = 4 "Sum" "Mean" "Standard_Deviation" "Count_In_Bin"

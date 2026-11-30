@@ -1,25 +1,44 @@
 #s:Ge/Message = "Results/"
 # Mapa de dosis 2D en la superficie 
 
+# Prefijo de salida definido AQUI dentro (TOPAS 4.0: un include no puede leer
+# Ge/OutputDir del Main en el lado derecho de un "=").
+s:Sc/SurfMap/Prefix = "Results/Voxel_"
+
 s:Ge/SurfMap/Type = "TsBox"
 s:Ge/SurfMap/Parent  = "IEC_P"
 b:Ge/SurfMap/IsParallel = "True"
 s:Ge/SurfMap/ParallelWorldName = "ScoringWorld_Mapa"
 s:Ge/SurfMap/Color = "yellow"
-d:Ge/SurfMap/HLX = 15. cm
-d:Ge/SurfMap/HLY = 15. cm
+# AREA 24x24 cm (HL=12): cubre el campo maximo de uso (20x20) + ~2 cm de penumbra
+# por lado. Antes era 30x30 (HL=15), con >50% del area fuera del campo captando
+# solo dispersion (bins casi vacios, muy ruidosos). Reducir a 24x24 elimina esa
+# area muerta y mejora la estadistica util sin tocar las historias.
+d:Ge/SurfMap/HLX = 12. cm
+d:Ge/SurfMap/HLY = 12. cm
 d:Ge/SurfMap/HLZ = 0.25 cm
 d:Ge/SurfMap/TransX = 0. cm
 d:Ge/SurfMap/TransY = 0. cm
 d:Ge/SurfMap/TransZ = 14.75 cm
 b:Ge/SurfMap/IsVolumetricallyDivided = "True"
-i:Ge/SurfMap/XBins = 100
-i:Ge/SurfMap/YBins = 100
+# 120x120 bins sobre 24 cm -> bin lateral de 2.0 mm. Resuelve bien la penumbra
+# del 6 MV (~7 mm -> >=3 bins). El numero de bins NO penaliza el tiempo de forma
+# apreciable (el coste es el transporte de particulas, no el scorer; la doc solo
+# avisa de penalizacion con MILLONES de bins Y si se pide Standard_Deviation,
+# TOPAS doc 4.0 sec. 13.15.5). Aqui ni lo uno ni lo otro: ver Report abajo.
+i:Ge/SurfMap/XBins = 120
+i:Ge/SurfMap/YBins = 120
 i:Ge/SurfMap/ZBins = 1
 s:Sc/SurfMap/Quantity = "DoseToMedium"
 s:Sc/SurfMap/Component = "SurfMap"
 b:Sc/SurfMap/PreCalculateStoppingPowerRatios = "True"
-s:Sc/SurfMap/OutputFile = Ge/OutputDir + "MapaSuperficial"
+s:Sc/SurfMap/OutputFile = Sc/SurfMap/Prefix + "MapaSuperficial"
 s:Sc/SurfMap/OutputType = "csv"
 s:Sc/SurfMap/IfOutputFileAlreadyExists = "Overwrite"
-sv:Sc/SurfMap/Report = 4 "Sum" "Mean" "Standard_Deviation" "Count_In_Bin"
+# Solo "Sum": el proposito del mapa es VER LA FORMA Y TAMANO DEL CAMPO, no medir
+# dosis con precision por bin. Pedir Standard_Deviation (o Mean/Variance) activa
+# una penalizacion de velocidad por bin (TOPAS doc 4.0 sec. 13.15.5: cada bin
+# tocado recalcula su momento en cada historia). Con solo "Sum" se usa simple
+# acumulacion, sin esa penalizacion. Si en el futuro se necesitara la dosis
+# cuantitativa del mapa con su error, anadir "Standard_Deviation" aqui.
+sv:Sc/SurfMap/Report = 1 "Sum"

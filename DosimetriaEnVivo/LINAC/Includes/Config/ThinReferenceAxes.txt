@@ -1,0 +1,99 @@
+# ============================================================================
+# EJES DE REFERENCIA FINOS  (solo visualizacion)  --  [EN DESUSO]
+# ----------------------------------------------------------------------------
+# NOTA: este include YA NO SE USA en el flujo actual. Se verifico que los ejes
+# NATIVOS de TOPAS, al centrarse en un volumen pequeno con AxesSize pequeno, se
+# dibujan FINOS (su grosor escala con la escena), asi que los casos B/C/A/D usan
+# los ejes nativos (automaticos y etiquetados). Se conserva este archivo por si
+# en el futuro se necesita un eje Z recortado EXACTAMENTE de superficie a punto
+# (los nativos se extienden en ambos sentidos y no se pueden recortar por eje).
+# ----------------------------------------------------------------------------
+# PROBLEMA ORIGINAL: los ejes nativos del visualizador (Gr/ViewX/IncludeAxes)
+# parecian tener grosor fijo. Ademas su longitud parte del centro del componente
+# y se extiende en ambos sentidos.
+#
+# SOLUCION: ejes propios hechos de cilindros DELGADOS (radio configurable), en
+# un MUNDO PARALELO PROPIO ("AxesWorld", distinto del mundo del scorer) para que
+# puedan CRUZAR el volumen de referencia sin disparar un error de solape. No
+# perturban el transporte. El eje Z se dibuja desde la SUPERFICIE del agua hasta el PUNTO DE MEDIDA (asi "llega hasta el detector" a
+# la profundidad deseada y no lo tapa). Los ejes X e Y son segmentos cortos
+# centrados en el punto, para marcar las direcciones laterales.
+#
+# Depende SOLO de parametros definidos AQUI (TOPAS 4.0: un include no puede leer
+# en el lado derecho un parametro definido en OTRO include hermano, p. ej.
+# Ge/PtLateralX del Scorer_PointWater). Por eso se definen propios y DEBEN
+# coincidir con el punto de medida del scorer. Se incluye DESPUES del scorer.
+#
+# AJUSTES rapidos:
+#   Ge/RefAxes/Radius    -> grosor de los ejes (sube/baja para ver mejor)
+#   Ge/RefAxes/LateralHL -> media longitud de los ejes X e Y
+#   Ge/RefAxes/Depth / LateralX / LateralY / EntranceZ -> DEBEN igualar el scorer
+# ============================================================================
+
+# Grosor (radio) de los cilindros-eje. Fino para no tapar el sensor (~0.47 mm R).
+d:Ge/RefAxes/Radius    = 0.15 mm
+# Media longitud de los ejes laterales X e Y (segmento total = 2x este valor).
+d:Ge/RefAxes/LateralHL = 1.0 cm
+# NOTA: los tres ejes se CRUZAN en el punto (por diseno) y el eje Z cruza el
+# volumen de referencia -> hay SOLAPES intencionales y SOLO VISUALES (mundo
+# paralelo, no afectan dosis). Para que TOPAS no aborte, el Main del CASO C fija
+#   b:Ge/QuitIfOverlapDetected = "False"
+# (debe ir en el top-level, no aqui: un include no puede fijar ese parametro si
+# ya esta definido en otra cadena de includes).
+# Punto de medida (DEBE COINCIDIR con Ge/PtDepth, Ge/PtLateralX/Y,
+# Ge/PtWaterEntranceZ del Scorer_PointWater.txt).
+d:Ge/RefAxes/Depth     = 5.0 cm
+d:Ge/RefAxes/LateralX  = 0.  cm
+d:Ge/RefAxes/LateralY  = 0.  cm
+d:Ge/RefAxes/EntranceZ = 15. cm
+# Parametros AUXILIARES precalculados (TOPAS 4.0 no admite expresiones mixtas
+# con - y * a la vez, p. ej. "A - 0.5 * B cm" falla). Se usan operaciones de un
+# solo operador. Si cambias Depth/EntranceZ, AJUSTA tambien estos:
+d:Ge/RefAxes/HalfDepth = 0.5 * Ge/RefAxes/Depth cm        # media profundidad (eje Z)
+d:Ge/RefAxes/PointZ    = Ge/RefAxes/EntranceZ - Ge/RefAxes/Depth cm      # Z del punto
+d:Ge/RefAxes/MidZ      = Ge/RefAxes/EntranceZ - Ge/RefAxes/HalfDepth cm  # Z centro eje Z
+
+# --- EJE Z (azul): de la superficie del agua (+Entrance) al punto (+Entrance-Depth)
+# Longitud = Depth ; centro en Z = Entrance - Depth/2 = MidZ.
+s:Ge/RefAxisZ/Parent = "IEC_P"
+s:Ge/RefAxisZ/Type   = "TsCylinder"
+b:Ge/RefAxisZ/IsParallel        = "True"
+s:Ge/RefAxisZ/ParallelWorldName = "AxesWorld"
+d:Ge/RefAxisZ/RMin = 0. mm
+d:Ge/RefAxisZ/RMax = Ge/RefAxes/Radius mm
+d:Ge/RefAxisZ/HL   = Ge/RefAxes/HalfDepth cm
+d:Ge/RefAxisZ/TransX = Ge/RefAxes/LateralX cm
+d:Ge/RefAxisZ/TransY = Ge/RefAxes/LateralY cm
+d:Ge/RefAxisZ/TransZ = Ge/RefAxes/MidZ cm
+s:Ge/RefAxisZ/Color  = "blue"
+s:Ge/RefAxisZ/DrawingStyle = "Solid"
+
+# --- EJE X (rojo): segmento corto centrado en el punto, a lo largo de X.
+s:Ge/RefAxisX/Parent = "IEC_P"
+s:Ge/RefAxisX/Type   = "TsCylinder"
+b:Ge/RefAxisX/IsParallel        = "True"
+s:Ge/RefAxisX/ParallelWorldName = "AxesWorld"
+d:Ge/RefAxisX/RMin = 0. mm
+d:Ge/RefAxisX/RMax = Ge/RefAxes/Radius mm
+d:Ge/RefAxisX/HL   = Ge/RefAxes/LateralHL cm
+d:Ge/RefAxisX/RotY = 90. deg
+d:Ge/RefAxisX/TransX = Ge/RefAxes/LateralX cm
+d:Ge/RefAxisX/TransY = Ge/RefAxes/LateralY cm
+d:Ge/RefAxisX/TransZ = Ge/RefAxes/PointZ cm
+s:Ge/RefAxisX/Color  = "red"
+s:Ge/RefAxisX/DrawingStyle = "Solid"
+
+# --- EJE Y (verde): segmento corto centrado en el punto, a lo largo de Y.
+s:Ge/RefAxisY/Parent = "IEC_P"
+s:Ge/RefAxisY/Type   = "TsCylinder"
+b:Ge/RefAxisY/IsParallel        = "True"
+s:Ge/RefAxisY/ParallelWorldName = "AxesWorld"
+d:Ge/RefAxisY/RMin = 0. mm
+d:Ge/RefAxisY/RMax = Ge/RefAxes/Radius mm
+d:Ge/RefAxisY/HL   = Ge/RefAxes/LateralHL cm
+d:Ge/RefAxisY/RotX = 90. deg
+d:Ge/RefAxisY/TransX = Ge/RefAxes/LateralX cm
+d:Ge/RefAxisY/TransY = Ge/RefAxes/LateralY cm
+d:Ge/RefAxisY/TransZ = Ge/RefAxes/PointZ cm
+s:Ge/RefAxisY/Color  = "green"
+s:Ge/RefAxisY/DrawingStyle = "Solid"

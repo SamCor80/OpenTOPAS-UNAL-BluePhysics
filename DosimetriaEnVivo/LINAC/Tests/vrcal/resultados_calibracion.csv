@@ -1,0 +1,4 @@
+etiqueta,split,roi_cm,count_in_bin,sum_Gy,error_pct,tiempo_s,FOM
+s80_R3,80,3.0,ERROR,,,791,
+s80_R0.8,80,0.8,22,5.440569e-07,24.300,368.0,0.0460204
+s120_R3,120,3.0,ERROR,,,565,

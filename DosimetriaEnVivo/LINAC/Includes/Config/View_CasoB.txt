@@ -1,0 +1,32 @@
+# ============================================================================
+# VISTA DE VISUALIZACION - CASO B (detector Semiflex fisico)
+# ----------------------------------------------------------------------------
+# UNA sola vista con los EJES NATIVOS de TOPAS (automaticos y etiquetados),
+# centrados en el volumen sensible SemiflexMC001/SensorCore.
+#
+# CONVENCION DE DIRECCIONES (IEC 61217, sistema del PACIENTE / IEC_P):
+#   +Z apunta hacia la SUPERFICIE del agua y la FUENTE (hacia arriba). El haz
+#      viaja en sentido -Z (penetra en el agua); la PROFUNDIDAD crece bajando
+#      (hacia -Z) desde la cara de entrada en Z=+15 cm.
+#   +X, +Y son las direcciones transversales (laterales).
+# La FLECHA +Z apunta del sensor hacia la superficie/fuente (correcto, no es el
+# sentido del haz).
+#
+# AxesSize = 5 cm = profundidad de medida: la rama +Z del eje llega a la
+# superficie del agua (representa la PROFUNDIDAD). El detector es diminuto; la
+# vista arranca acercada (Zoom) y los ejes dan la escala.
+# ============================================================================
+
+s:Gr/ViewA/Type            = "OpenGL"
+i:Gr/ViewA/WindowSizeX     = 1000
+i:Gr/ViewA/WindowSizeY     = 1000
+s:Gr/ViewA/CenterOn        = "SemiflexMC001/SensorCore"
+u:Gr/ViewA/Zoom            = 12.
+d:Gr/ViewA/Theta           = 75. deg
+d:Gr/ViewA/Phi             = 20. deg
+s:Gr/ViewA/Projection      = "Orthogonal"
+b:Gr/ViewA/IncludeAxes     = "True"      # EJES NATIVOS de TOPAS (automaticos, etiquetados)
+d:Gr/ViewA/AxesSize        = 5. cm       # +Z llega a la superficie (= profundidad 5 cm)
+s:Gr/ViewA/AxesComponent   = "SemiflexMC001/SensorCore"
+sv:Gr/ViewA/VisibleWorlds  = 1 "World"
+b:Gr/ViewA/HiddenLineRemovalForTrajectories = "True"

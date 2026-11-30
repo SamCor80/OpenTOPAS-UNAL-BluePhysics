@@ -1,0 +1,60 @@
+# ============================================================================
+# SCORER DE FLUENCIA DE ENERGIA DE FOTONES EN PROFUNDIDAD  (Caso A)
+# ----------------------------------------------------------------------------
+# PROPOSITO: medir la fluencia de energia de fotones Psi(z) a lo largo de la
+# profundidad, en el fantoma de agua SIN detector, para comparar en el futuro
+# con la fluencia del Caso D (BuildUp, que la mide solo en el primer cm con bins
+# de 0.2 mm) y como materia prima del kerma de colision:
+#       K_col(z) = Psi_foton(z) x (mu_en/rho)(E)
+#
+# QUE ES EnergyFluence (TOPAS doc 4.0, tabla de Quantities de scorers):
+#   "sum of step lengths times energy divided by volume" = Psi (fluencia de
+#   energia) [MeV/mm^2 por historia, segun unidades de TOPAS]. Se filtra a
+#   "gamma" para quedarnos con la fluencia de FOTONES. Ejemplo oficial:
+#   ScoreEnergyFluence.txt (doc 4.0, sec. 24.11, pag. 414).
+#
+# GEOMETRIA: se coloca sobre una columna IDENTICA a la del PDD (misma seccion
+# 5x5 mm, misma extension en Z, 305 bins de 1 mm), en un MUNDO PARALELO propio,
+# de modo que la fluencia Psi(z) quede en los MISMOS bins de profundidad que la
+# dosis del PDD -> directamente comparables bin a bin. En el primer cm se solapa
+# con el Caso D (ojo: el D usa bins de 0.2 mm; aqui son de 1 mm, promediar antes
+# de comparar).
+#
+# NOTA POST-PROCESADO (igual que en el Caso D): para pasar de Psi a KERMA hay que
+# multiplicar FUERA de TOPAS por (mu_en/rho) del material de cada bin (agua),
+# evaluado para el espectro 6 MV. Psi aqui esta integrada en energia; para un
+# kerma riguroso, usar un (mu_en/rho) efectivo del espectro o un scorer espectral.
+#
+# RESTRICCION TOPAS 4.0: este archivo define AQUI dentro todos sus parametros
+# (no puede leer parametros del Main en el lado derecho de un "=").
+# ============================================================================
+
+s:Sc/FluenceA/Prefix = "Results/Voxel_"
+
+# ---- Columna de medida (misma seccion y binning que el PDD) ----------------
+s:Ge/FluenceA/Type = "TsBox"
+s:Ge/FluenceA/Parent = "IEC_P"
+b:Ge/FluenceA/IsParallel = "True"
+s:Ge/FluenceA/ParallelWorldName = "ScoringWorld_FluenceA"
+s:Ge/FluenceA/Color = "Aqua"
+d:Ge/FluenceA/HLX = 2.5 mm
+d:Ge/FluenceA/HLY = 2.5 mm
+d:Ge/FluenceA/HLZ = 15.25 cm
+d:Ge/FluenceA/TransX = 0. cm
+d:Ge/FluenceA/TransY = 0. cm
+d:Ge/FluenceA/TransZ = 0.25 cm
+d:Ge/FluenceA/RotX = 180. deg
+b:Ge/FluenceA/IsVolumetricallyDivided = "True"
+i:Ge/FluenceA/XBins = 1
+i:Ge/FluenceA/YBins = 1
+i:Ge/FluenceA/ZBins = 305
+
+# ---- Scorer de fluencia de energia de fotones ------------------------------
+s:Sc/FluenceA/Quantity  = "EnergyFluence"
+s:Sc/FluenceA/Component = "FluenceA"
+sv:Sc/FluenceA/OnlyIncludeParticlesNamed = 1 "gamma"   # solo fotones
+b:Sc/FluenceA/PropagateToChildren = "True"
+s:Sc/FluenceA/OutputFile = Sc/FluenceA/Prefix + "EnergyFluencePhotons"
+s:Sc/FluenceA/OutputType = "csv"
+s:Sc/FluenceA/IfOutputFileAlreadyExists = "Overwrite"
+sv:Sc/FluenceA/Report = 4 "Sum" "Mean" "Standard_Deviation" "Count_In_Bin"

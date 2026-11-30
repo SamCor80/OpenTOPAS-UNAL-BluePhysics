@@ -1,5 +1,10 @@
 #s:Ge/Message = "Results/"
 
+# Prefijo de salida definido AQUI dentro (TOPAS 4.0: un include no puede leer
+# Ge/OutputDir del Main en el lado derecho de un "=").
+s:Sc/PerfilX/Prefix = "Results/Voxel_"
+s:Sc/PerfilY/Prefix = "Results/Voxel_"
+
 # Perfil transversal X
 s:Ge/PerfilX/Type = "TsBox"
 s:Ge/PerfilX/Parent = "IEC_P"
@@ -20,7 +25,7 @@ s:Sc/PerfilX/Quantity = "DoseToMedium"
 s:Sc/PerfilX/Component = "PerfilX"
 b:Sc/PerfilX/PreCalculateStoppingPowerRatios = "True"
 b:Sc/PerfilX/PropagateToChildren = "True"
-s:Sc/PerfilX/OutputFile = Ge/OutputDir + "PerfilX"
+s:Sc/PerfilX/OutputFile = Sc/PerfilX/Prefix + "PerfilX"
 s:Sc/PerfilX/OutputType = "csv"
 s:Sc/PerfilX/IfOutputFileAlreadyExists = "Overwrite"
 sv:Sc/PerfilX/Report = 4 "Sum" "Mean" "Standard_Deviation" "Count_In_Bin"
@@ -45,7 +50,7 @@ s:Sc/PerfilY/Quantity = "DoseToMedium"
 s:Sc/PerfilY/Component = "PerfilY"
 b:Sc/PerfilY/PreCalculateStoppingPowerRatios = "True"
 b:Sc/PerfilY/PropagateToChildren = "True"
-s:Sc/PerfilY/OutputFile = Ge/OutputDir + "PerfilY"
+s:Sc/PerfilY/OutputFile = Sc/PerfilY/Prefix + "PerfilY"
 s:Sc/PerfilY/OutputType = "csv"
 s:Sc/PerfilY/IfOutputFileAlreadyExists = "Overwrite"
 sv:Sc/PerfilY/Report = 4 "Sum" "Mean" "Standard_Deviation" "Count_In_Bin"

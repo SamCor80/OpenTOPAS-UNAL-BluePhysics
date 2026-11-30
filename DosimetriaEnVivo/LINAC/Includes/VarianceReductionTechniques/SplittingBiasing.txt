@@ -1,114 +1,157 @@
-# VRT: Importance Sampling
+# ============================================================================
+# TECNICAS DE REDUCCION DE VARIANZA  -  Splitting geometrico dirigido + ruleta
+# ----------------------------------------------------------------------------
+# PROBLEMA QUE RESUELVE: el volumen de medida (sensor ~0.7 mm^3, o el voxel de
+# referencia, o la columna de build-up) es diminuto frente al campo 10x10 cm.
+# La inmensa mayoria de los fotones del haz nunca depositan energia ahi, de modo
+# que la estadistica por punto es pesima (en la validacion con haz simple el
+# sensor recibio solo 16 cuentas). Correr mas historias "a fuerza bruta" es
+# caro: cada phsp pesa ~1.3 GB y hay ~314 M particulas.
+#
+# ESTRATEGIA (la misma que usa la ejemplo LINAC de TOPAS y el patron que ya
+# teniais en Simulacion_Sin_Detector.txt):
+#   1) SPLITTING GEOMETRICO de fotones: justo antes de entrar al fantoma, cada
+#      foton que se dirige hacia la region de interes se "clona" N veces, cada
+#      clon con peso 1/N. Asi llegan muchos mas fotones a la zona de medida sin
+#      sesgar la dosis (la suma de pesos se conserva).
+#   2) RULETA RUSA: los fotones (y secundarios) que se ALEJAN de la region de
+#      interes se eliminan con probabilidad controlada (sobreviven con peso
+#      aumentado). Se deja de gastar tiempo en particulas que no contribuyen.
+#
+# BALANCE COSTE/BENEFICIO: SplitNumber alto mejora la estadistica en la ROI pero
+# aumenta el numero de pistas a transportar (mas CPU y RAM). Un valor de 50-100
+# para fotones es el punto habitual de buen rendimiento en estas geometrias.
+# Empieza en 50; sube a 100 si la Standard_Deviation en el punto sigue alta.
+#
+# COMO SE ACTIVA: en el Main, pon  b:Vr/UseVarianceReduction = "True"  y haz el
+# includeFile de este archivo. Con "False" (o sin incluirlo) la simulacion corre
+# en modo analogo (sin sesgo), util para comprobaciones de referencia.
+#
+# NOTA IMPORTANTE SOBRE LA ROI: la "region de interes" (RussianRoulette ROI) es
+# una esfera definida por ROIRadius y su centro (ROITrans, a lo largo de Z de la
+# componente de splitting). Debe ENGLOBAR la zona de medida (punto o columna).
+# Aqui se centra sobre el eje del haz a la entrada del fantoma, con radio amplio
+# para cubrir desde la superficie hasta profundidades de ~10-15 cm.
+#
+# RESTRICCION TOPAS 4.0: todos los parametros del lado derecho se definen en
+# ESTE archivo (un include no puede leer parametros del Main).
+# ============================================================================
 
+# ---- Volumen donde ocurre el splitting (lamina delgada antes del fantoma) ---
+# Se coloca en IEC_B, girado 180 deg en X (igual que la fuente phsp), justo
+# aguas arriba de la superficie del fantoma. Es un mundo paralelo.
+s:Ge/Biasing/Type   = "TsBox"
+s:Ge/Biasing/Parent = "IEC_B"
+d:Ge/Biasing/HLX = 12. cm
+d:Ge/Biasing/HLY = 12. cm
+d:Ge/Biasing/HLZ = 0.25 cm
+d:Ge/Biasing/TransZ = -0.25 cm
+d:Ge/Biasing/RotX = 180. deg
+s:Ge/Biasing/DrawingStyle = "Wireframe"
+b:Ge/Biasing/IsParallel = "True"
 
-b:Vr/UseVarianceReduction = "False"
+# Dos subcomponentes (la particula se divide al cruzar de uno a otro).
+s:Ge/SubcompBiasing1/Type   = "TsBox"
+s:Ge/SubcompBiasing1/Parent = "Biasing"
+d:Ge/SubcompBiasing1/HLX = 12. cm
+d:Ge/SubcompBiasing1/HLY = 12. cm
+d:Ge/SubcompBiasing1/HLZ = 0.125 cm
+d:Ge/SubcompBiasing1/TransZ = 0.125 cm
+s:Ge/SubcompBiasing1/Color = "yellow"
+s:Ge/SubcompBiasing1/DrawingStyle = "Wireframe"
+b:Ge/SubcompBiasing1/IsParallel = "True"
 
-s:Ge/VrtParallelWorld/Type         = "TsBox"
-s:Ge/VrtParallelWorld/Parent       = "World"
-d:Ge/VrtParallelWorld/HLX          = 2. m
-d:Ge/VrtParallelWorld/HLY          = 2. m
-d:Ge/VrtParallelWorld/HLZ          = 2. m
-b:Ge/VrtParallelWorld/IsParallel   = "True"
-b:Ge/VrtParallelWorld/Invisible    = "True"
+s:Ge/SubcompBiasing2/Type   = "TsBox"
+s:Ge/SubcompBiasing2/Parent = "Biasing"
+d:Ge/SubcompBiasing2/HLX = 12. cm
+d:Ge/SubcompBiasing2/HLY = 12. cm
+d:Ge/SubcompBiasing2/HLZ = 0.125 cm
+d:Ge/SubcompBiasing2/TransZ = -0.125 cm
+s:Ge/SubcompBiasing2/Color = "red"
+s:Ge/SubcompBiasing2/DrawingStyle = "Wireframe"
+b:Ge/SubcompBiasing2/IsParallel = "True"
 
-d:Ge/BiasingComponent/HLX = 15. cm
-d:Ge/BiasingComponent/HLY = 15. cm
-d:Ge/BiasingSubHLZ = 1. cm
-
-# BiasingSubComponent1
-s:Ge/BiasingSubComp1/Type = "TsBox"
-s:Ge/BiasingSubComp1/Parent = "VrtParallelWorld"
-d:Ge/BiasingSubComp1/HLX = Ge/BiasingComponent/HLX cm
-d:Ge/BiasingSubComp1/HLY = Ge/BiasingComponent/HLY cm
-d:Ge/BiasingSubComp1/HLZ = Ge/BiasingSubHLZ cm
-d:Ge/BiasingSubComp1/TransX = 0. cm
-d:Ge/BiasingSubComp1/TransY = 0. cm
-d:Ge/BiasingSubComp1/TransZ = 47. cm
-d:Ge/BiasingSubComp1/RotX = 0. deg
-d:Ge/BiasingSubComp1/RotY = 0. deg
-d:Ge/BiasingSubComp1/RotZ = 0. deg
-b:Ge/BiasingSubComp1/IsParallel = "True"
-
-# BiasingSubComponent2
-s:Ge/BiasingSubComp2/Type = "TsBox"
-s:Ge/BiasingSubComp2/Parent = "VrtParallelWorld"
-d:Ge/BiasingSubComp2/HLX = Ge/BiasingComponent/HLX cm
-d:Ge/BiasingSubComp2/HLY = Ge/BiasingComponent/HLY cm
-d:Ge/BiasingSubComp2/HLZ = Ge/BiasingSubHLZ cm
-d:Ge/BiasingSubComp2/TransX = 0. cm
-d:Ge/BiasingSubComp2/TransY = 0. cm
-d:Ge/BiasingSubComp2/TransZ = 45. cm
-d:Ge/BiasingSubComp2/RotX = 0. deg
-d:Ge/BiasingSubComp2/RotY = 0. deg
-d:Ge/BiasingSubComp2/RotZ = 0. deg
-b:Ge/BiasingSubComp2/IsParallel = "True"
-
-# BiasingSubComponent3
-s:Ge/BiasingSubComp3/Type = "TsBox"
-s:Ge/BiasingSubComp3/Parent = "VrtParallelWorld"
-d:Ge/BiasingSubComp3/HLX = Ge/BiasingComponent/HLX cm
-d:Ge/BiasingSubComp3/HLY = Ge/BiasingComponent/HLY cm
-d:Ge/BiasingSubComp3/HLZ = Ge/BiasingSubHLZ cm
-d:Ge/BiasingSubComp3/TransX = 0. cm
-d:Ge/BiasingSubComp3/TransY = 0. cm
-d:Ge/BiasingSubComp3/TransZ = 43. cm
-d:Ge/BiasingSubComp3/RotX = 0. deg
-d:Ge/BiasingSubComp3/RotY = 0. deg
-d:Ge/BiasingSubComp3/RotZ = 0. deg
-b:Ge/BiasingSubComp3/IsParallel = "True"
-
-# BiasingSubComponent4
-s:Ge/BiasingSubComp4/Type = "TsBox"
-s:Ge/BiasingSubComp4/Parent = "VrtParallelWorld"
-d:Ge/BiasingSubComp4/HLX = Ge/BiasingComponent/HLX cm
-d:Ge/BiasingSubComp4/HLY = Ge/BiasingComponent/HLY cm
-d:Ge/BiasingSubComp4/HLZ = Ge/BiasingSubHLZ cm
-d:Ge/BiasingSubComp4/TransX = 0. cm
-d:Ge/BiasingSubComp4/TransY = 0. cm
-d:Ge/BiasingSubComp4/TransZ = 41. cm
-d:Ge/BiasingSubComp4/RotX = 0. deg
-d:Ge/BiasingSubComp4/RotY = 0. deg
-d:Ge/BiasingSubComp4/RotZ = 0. deg
-b:Ge/BiasingSubComp4/IsParallel = "True"
-
-# BiasingSubComponent5
-s:Ge/BiasingSubComp5/Type = "TsBox"
-s:Ge/BiasingSubComp5/Parent = "VrtParallelWorld"
-d:Ge/BiasingSubComp5/HLX = Ge/BiasingComponent/HLX cm
-d:Ge/BiasingSubComp5/HLY = Ge/BiasingComponent/HLY cm
-d:Ge/BiasingSubComp5/HLZ = Ge/BiasingSubHLZ cm
-d:Ge/BiasingSubComp5/TransX = 0. cm
-d:Ge/BiasingSubComp5/TransY = 0. cm
-d:Ge/BiasingSubComp5/TransZ = 39. cm
-d:Ge/BiasingSubComp5/RotX = 0. deg
-d:Ge/BiasingSubComp5/RotY = 0. deg
-d:Ge/BiasingSubComp5/RotZ = 0. deg
-b:Ge/BiasingSubComp5/IsParallel = "True"
-
-# BiasingSubComponent6
-s:Ge/BiasingSubComp6/Type = "TsBox"
-s:Ge/BiasingSubComp6/Parent = "VrtParallelWorld"
-d:Ge/BiasingSubComp6/HLX = Ge/BiasingComponent/HLX cm
-d:Ge/BiasingSubComp6/HLY = Ge/BiasingComponent/HLY cm
-d:Ge/BiasingSubComp6/HLZ = Ge/BiasingSubHLZ cm
-d:Ge/BiasingSubComp6/TransX = 0. cm
-d:Ge/BiasingSubComp6/TransY = 0. cm
-d:Ge/BiasingSubComp6/TransZ = 37. cm
-d:Ge/BiasingSubComp6/RotX = 0. deg
-d:Ge/BiasingSubComp6/RotY = 0. deg
-d:Ge/BiasingSubComp6/RotZ = 0. deg
-b:Ge/BiasingSubComp6/IsParallel = "True"
- 
-s:Vr/ParticleSplit/Type = "ImportanceSampling"
-uv:Vr/ParticleSplit/ImportanceValues = 6 2 4 8 8 8 8
-s:Vr/ParticleSplit/Component = "VrtParallelWorld"
-sv:Vr/ParticleSplit/SubComponents = 6 "BiasingSubComp1" "BiasingSubComp2" "BiasingSubComp3" "BiasingSubComp4" "BiasingSubComp5" "BiasingSubComp6"
-b:Vr/ParticleSplit/Active = "True"
+# ---- Splitting geometrico de fotones ---------------------------------------
+s:Vr/ParticleSplit/Type          = "GeometricalParticleSplit"
 sv:Vr/ParticleSplit/ParticleName = 1 "gamma"
+s:Vr/ParticleSplit/Component     = "Biasing"
+sv:Vr/ParticleSplit/SubComponents = 2 "SubcompBiasing2" "SubcompBiasing1"
+s:Vr/ParticleSplit/SplitAxis     = "zaxis"
+# Numero de clones por foton al cruzar cada subcomponente. Las importancias se
+# MULTIPLICAN entre subcomponentes (impl. TsGeometricalParticleSplit): "40 40"
+# da importancia acumulada 1600. (NO es tamano de campo: es el factor de clonado
+# de la reduccion de varianza.) Calibrado por EFICIENCIA (1/(sigma^2 * tiempo))
+# para el punto diminuto en el eje central; ver la tabla en la ruleta rusa.
+iv:Vr/ParticleSplit/SplitNumber  = 2 20 20
+bv:Vr/ParticleSplit/Symmetric    = 2 "False" "False"
 
-s:Sc/TestCount/Quantity = "SurfaceTrackCount"
-s:Sc/TestCount/Component = "BiasingSubComp6"
-s:Sc/TestCount/Surface = "BiasingSubComp6/ZMinusSurface"
-sv:Sc/TestCount/OnlyIncludeParticlesNamed = 1 "gamma"
-s:Sc/TestCount/OutputFile = "Conteo_Fotones"
-s:Sc/TestCount/IfOutputFileAlreadyExists = "Overwrite"
+# ---- Ruleta rusa: conserva lo que APUNTA a la region de medida -------------
+# IMPORTANTE (verificado leyendo el fuente TsSplitProcess::AcceptTrack y con
+# pruebas en esta maquina): la ROI NO es una esfera de posicion; es una prueba
+# DIRECCIONAL. Se conserva/divide el foton cuya DIRECCION extrapolada pasa a
+# menos de ROIRadius de un punto situado a ROITrans a lo largo del eje de la
+# componente Biasing, MEDIDO DESDE EL ORIGEN DEL MUNDO (no desde el centro de la
+# componente). Los fotones que no apuntan a esa region sufren ruleta rusa.
+#
+# CALIBRACION EMPIRICA (fantoma cubo, campo 10x10, haz TrueBeam 6MV):
+# la slab Biasing esta ~115 cm del punto de medida a lo largo del eje; por eso
+# ROITrans debe ser ~ +115 cm (NO negativo).
+# Medidas con un VOXEL de 5x5x2 mm a 5 cm (500k hist, split 8 8):
+#     sin VR .......................  2 cuentas
+#     ROITrans -5 cm  (mal) ........  0 cuentas  (la VR MATABA el eje)
+#     ROITrans +115 cm, R = 10 cm ... 16 cuentas (~8x)
+# RECALIBRACION por EFICIENCIA (figura de merito 1/(sigma^2 * tiempo); menor
+# sigma^2*T = mejor) para el PUNTO/SENSOR diminuto en el eje central (PointWater,
+# 3M hist). Comparacion a tiempo-equivalente:
+#     split 20 20, R = 5 cm ... SD/Sum 0.0702%  t=130s  (referencia)
+#     split 40 40, R = 5 cm ... SD/Sum 0.0641%  t=212s  -> 36% PEOR eficiencia, RAM 2.7 GB
+#     split 40 40, R = 3 cm ... SD/Sum 0.0578%  t=138s  -> 28% MEJOR eficiencia  <-- ADOPTADA
+# Clave: estrechar la ROI (enfocar los clones al eje central) rinde mas que solo
+# subir SplitNumber. Por eficiencia pura 40 40 + ROI R=3 cm era la mejor, PERO en
+# esta maquina (8 nucleos, solo 7.7 GB RAM) esa config con todos los hilos agoto
+# la RAM y colgo la corrida (~4 M historias). Se ADOPTA split 20 20 + ROI R=3 cm,
+# que usa ~la mitad de pistas clonadas vivas y rinde casi igual en eficiencia; la
+# corrida va ademas con NumberOfThreads = 4 (ver Main.txt). Si algun dia corres en
+# una maquina con mas RAM, puedes volver a 40 40 y 8 hilos.
+#
+# ============================================================================
+# RECALIBRACION SOBRE EL SENSOR FISICO (no PointWater)  -  2026-11-21
+# ----------------------------------------------------------------------------
+# MOTIVO: una corrida de 50 M con split 20 20 / ROI R=3 cm dio solo 64 cuentas en
+# el sensor y error ~15%. Se sospecho que la VR (calibrada antes con PointWater,
+# un punto en AGUA) no estaba optimizada para el sensor fisico (cilindro BCF-10
+# de RMax 0.47 mm, HL 0.5 mm, ~0.7 mm^3). Se hizo un BARRIDO empirico de
+# SplitNumber y ROIRadius midiendo cuentas, error y eficiencia DIRECTAMENTE en el
+# sensor (script Tests/calibrar_VR_sensor.sh, 3 hilos, tope de RAM 6 GB).
+#
+# RESULTADOS (FOM = 1/(error^2 * tiempo); mayor = mas eficiente):
+#   Barrido corto (1 M hist, pocas cuentas -> solo orientativo):
+#     s20_R3    (split 20, R3.0)  3 cuentas  err 59%  FOM 0.047  (actual)
+#     s20_R1.5  (split 20, R1.5)  2 cuentas  err 72%  FOM 0.035
+#     s40_R1.5  (split 40, R1.5)  3 cuentas  err 65%  FOM 0.041
+#     s40_R0.8  (split 40, R0.8)  3 cuentas  err 65%  FOM 0.041
+#     s80_R0.8  (split 80, R0.8)  7 cuentas  err 43%  FOM 0.088  (parecia la mejor)
+#   Confirmacion (6 M hist, estadistica fiable):
+#     s80_R0.8  (split 80, R0.8) 22 cuentas  err 24.3%  RAM pico 619 MB  FOM 0.046
+#     s80_R3    (split 80, R3.0) --- MURIO por RAM: pico 6126 MB, OOM-killer ---
+#     s120_R3   (split 120,R3.0) --- igual, desborda la RAM ---
+#
+# CONCLUSIONES (importantes, para no repetir el trabajo):
+#   1) El FOM alto de s80_R0.8 en el barrido corto era RUIDO (contar 7 eventos).
+#      Con estadistica fiable (6 M) su eficiencia (0.046) es IGUAL a la actual
+#      s20_R3 (0.047). NO hay ganancia real cambiando split/ROI.
+#   2) ESTRECHAR la ROI no ayuda aqui: a split fijo, R=1.5 dio menos cuentas que
+#      R=3 (descarta fotones dispersados que aun alcanzarian el sensor).
+#   3) SUBIR el split (lo unico que meteria mas senal) con ROI amplia DESBORDA la
+#      RAM: split 80 + R3 llego a 6.1 GB y lo mato el OOM. La RAM de 7.7 GB de la
+#      VM de WSL es el TECHO real. s80_R0.8 solo cupo (619 MB) porque la ROI
+#      estrecha mata casi todos los clones por ruleta rusa -> sin ganancia neta.
+#   => SE MANTIENE split 20 20 + ROI R=3 cm: es la config mas eficiente que CABE
+#      en esta maquina. Para bajar el error del sensor, el unico camino viable es
+#      SUBIR N (historias); ver la tabla ERROR vs HISTORIAS en Main.txt.
+#   NO subas el SplitNumber en esta maquina: colgaria la VM de WSL. En una maquina
+#   con mas RAM se podria reexplorar split alto + ROI amplia.
+# ============================================================================
+d:Vr/ParticleSplit/RussianRoulette/ROIRadius = 3. cm
+d:Vr/ParticleSplit/RussianRoulette/ROITrans  = 115. cm
+bv:Vr/ParticleSplit/RussianRoulette = 2 "True" "True"

@@ -1,0 +1,79 @@
+# ============================================================================
+# SCORER DEL VOLUMEN SENSIBLE DEL DETECTOR SEMIFLEX MC001  (Fase 1)
+# ----------------------------------------------------------------------------
+# Este archivo "conecta" un medidor de dosis (scorer) al volumen sensible del
+# detector Semiflex, de modo que la simulación registre la dosis absorbida en
+# la fibra centelleadora (el elemento que en el detector real produce la señal).
+#
+# El volumen sensible es el cilindro de material BCF-10 llamado:
+#       Ge/SemiflexMC001/SensorCore
+# (Ø 0.94 mm x 1.0 mm de largo), definido en:
+#       Includes/Geometries/Detectors/SemiflexMC001/Sensor.txt
+#
+# IMPORTANTE - naturaleza de esta medida frente a los scorers voxelizados:
+#   * Los scorers de PDD/perfiles son cajas en "mundos paralelos": miden dosis
+#     SIN perturbar el transporte de radiacion (son volumenes virtuales).
+#   * Este scorer, en cambio, va sobre un CUERPO FISICO REAL (el sensor del
+#     detector), que desplaza agua y perturba localmente el campo. Es justo lo
+#     que ocurre en una medida real. Por eso las corridas CON detector se
+#     ejecutan por separado de las corridas voxelizadas.
+#
+# Convenciones TOPAS usadas (recordatorio para quien no maneje la sintaxis):
+#   s: = parametro de texto   d: = numero con unidades   b: = booleano (True/False)
+#   i: = entero               sv: = vector de textos (el primer numero es el conteo)
+#   El prefijo "Sc/" define un SCORER; el prefijo "Ge/" define GEOMETRIA.
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+# PREFIJO DE SALIDA (definido AQUI, dentro de este archivo).
+# ----------------------------------------------------------------------------
+# NOTA IMPORTANTE sobre esta version de TOPAS (4.0): un archivo incluido NO
+# puede referenciar en el lado derecho un parametro definido en el archivo
+# padre (p. ej. "Ge/OutputDir" definido en el Main). Por eso el prefijo de
+# salida se define DENTRO de este mismo archivo. Si quieres cambiar la carpeta
+# o el prefijo, editalo aqui.
+s:Sc/SemiflexPrefix = "Results/Semiflex_"
+
+# ----------------------------------------------------------------------------
+# Scorer principal: DOSIS EN EL MEDIO DEL SENSOR (dosis en el BCF-10).
+# ----------------------------------------------------------------------------
+# "Component" indica SOBRE QUE volumen se mide. Aqui apuntamos exactamente al
+# nucleo centelleador del detector.
+s:Sc/SemiflexDose/Component                       = "SemiflexMC001/SensorCore"
+
+# "Quantity = DoseToMedium" => dosis absorbida en el material propio del volumen
+# (poliestireno/BCF-10). Es la dosis que fisicamente recibe el centelleador.
+s:Sc/SemiflexDose/Quantity                        = "DoseToMedium"
+
+# Mejora la exactitud del calculo de dosis para este scorer (relacion de poderes
+# de frenado precalculada). Se usa igual que en los scorers voxelizados.
+b:Sc/SemiflexDose/PreCalculateStoppingPowerRatios = "True"
+
+# Archivo de salida. Se construye con el prefijo definido ARRIBA (concatenacion
+# dentro del mismo archivo, que SI esta permitida).
+s:Sc/SemiflexDose/OutputFile                      = Sc/SemiflexPrefix + "SemiflexDose"
+s:Sc/SemiflexDose/OutputType                      = "csv"
+s:Sc/SemiflexDose/IfOutputFileAlreadyExists       = "Overwrite"
+
+# Estadisticos reportados por bin (aqui hay un solo "bin", el sensor completo):
+#   Sum                -> dosis total acumulada
+#   Mean               -> dosis media por historia
+#   Standard_Deviation -> incertidumbre estadistica (clave para saber si hay que
+#                         correr mas historias)
+#   Count_In_Bin       -> numero de eventos que depositaron en el sensor
+sv:Sc/SemiflexDose/Report = 4 "Sum" "Mean" "Standard_Deviation" "Count_In_Bin"
+
+# ----------------------------------------------------------------------------
+# Scorer secundario (comparacion): DOSIS EN AGUA en el mismo volumen sensible.
+# ----------------------------------------------------------------------------
+# "DoseToWater" convierte la dosis a la que recibiria AGUA en ese punto. Sirve
+# para comparar DIRECTAMENTE con los scorers voxelizados (que miden dosis en
+# agua) y para estimar el factor de conversion/perturbacion del detector.
+# Se deja ACTIVO por defecto; si se quiere acelerar una prueba se puede comentar.
+s:Sc/SemiflexDoseToWater/Component                       = "SemiflexMC001/SensorCore"
+s:Sc/SemiflexDoseToWater/Quantity                        = "DoseToWater"
+b:Sc/SemiflexDoseToWater/PreCalculateStoppingPowerRatios = "True"
+s:Sc/SemiflexDoseToWater/OutputFile                      = Sc/SemiflexPrefix + "SemiflexDoseToWater"
+s:Sc/SemiflexDoseToWater/OutputType                      = "csv"
+s:Sc/SemiflexDoseToWater/IfOutputFileAlreadyExists       = "Overwrite"
+sv:Sc/SemiflexDoseToWater/Report = 4 "Sum" "Mean" "Standard_Deviation" "Count_In_Bin"

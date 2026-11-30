@@ -1,0 +1,50 @@
+# ============================================================================
+# >>> EJECUTAR SIEMPRE DESDE LA RAIZ LINAC/ :  topas Tests/TestSemiflexGeometry.txt
+#     (includeFile relativos a LINAC/; no ejecutar desde dentro de Tests/.)
+# Prueba de construcción de la geometría del detector Semiflex MC001.
+# Mundo mínimo + sistema IEC_P + detector, con comprobación de solapes.
+# No hay fuente real: se usa una fuente dummy de 0 historias para que TOPAS
+# construya la geometría, valide solapes y termine.
+#   Ejecutar:  topas LINAC/TestSemiflexGeometry.txt
+# ============================================================================
+
+# -------- Mundo --------
+s:Ge/World/Material = "Air"
+d:Ge/World/LX = 20. cm
+d:Ge/World/LY = 20. cm
+d:Ge/World/LZ = 20. cm
+b:Ge/World/Invisible = "True"
+
+# -------- Sistema de coordenadas paciente (igual que Main.txt) --------
+s:Ge/IEC_P/Type   = "Group"
+s:Ge/IEC_P/Parent = "World"
+d:Ge/IEC_P/TransX = 0. cm
+d:Ge/IEC_P/TransY = 0. cm
+d:Ge/IEC_P/TransZ = 0. cm
+
+# -------- Detector Semiflex MC001 --------
+includeFile = Includes/Geometries/Detectors/SemiflexMC001/SemiflexMC001.txt
+
+# -------- Comprobación de solapes en la construcción geométrica --------
+b:Ge/CheckForOverlaps = "True"
+b:Ge/CheckForUnusedComponents = "False"
+i:Ge/CheckForOverlapsResolution = 1000
+
+# -------- Física mínima --------
+sv:Ph/Default/Modules = 1 "g4em-standard_opt4"
+
+# -------- Fuente dummy (0 historias) para forzar la construcción --------
+s:So/Dummy/Type = "Beam"
+s:So/Dummy/Component = "World"
+s:So/Dummy/BeamParticle = "gamma"
+d:So/Dummy/BeamEnergy = 6. MeV
+s:So/Dummy/BeamPositionDistribution = "None"
+s:So/Dummy/BeamAngularDistribution = "None"
+i:So/Dummy/NumberOfHistoriesInRun = 0
+
+# -------- Control: sin Qt, un hilo, salida rápida --------
+b:Gr/Enable = "False"
+b:Ts/UseQt = "False"
+i:Ts/NumberOfThreads = 1
+i:Ts/Seed = 1
+b:Ts/ShowCPUTime = "True"

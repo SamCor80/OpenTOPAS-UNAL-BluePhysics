@@ -1,0 +1,89 @@
+# ============================================================================
+# SCORER DE REFERENCIA EN AGUA, EQUIVALENTE AL VOLUMEN DEL SENSOR  (Objetivo 1)
+# ----------------------------------------------------------------------------
+# Proposito: medir la dosis que recibiria el AGUA (lo que absorberia el
+# "paciente") en el MISMO volumen y posicion que ocupa el nucleo sensible del
+# detector Semiflex (SensorCore: cilindro BCF-10 de diametro 0.94 mm x 1.0 mm
+# de largo), pero SIN el detector presente.
+#
+# Esta es la "corrida B" del Objetivo 1: se ejecuta con el detector AUSENTE
+# (no incluyas SemiflexMC001.txt cuando uses este scorer). El cociente
+#     f = D_sensor (corrida con detector) / D_agua (esta corrida)
+# es el factor de perturbacion/conversion del detector, robusto frente a la
+# normalizacion de la fuente porque ambas corridas comparten el mismo haz.
+#
+# NATURALEZA: es una caja virtual en un MUNDO PARALELO (IsParallel = True), de
+# modo que NO perturba el transporte de radiacion: mide la dosis en el agua no
+# perturbada, que es justo la referencia "lo que recibiria el paciente".
+#
+# POR QUE UN CILINDRO Y NO UN VOXEL GRANDE: comparar la lectura del sensor
+# (~0.7 mm^3) contra un voxel de PDD (5x5x1 mm = 25 mm^3) introduciria un sesgo
+# de promediado por volumen. Aqui el volumen de referencia se replica con la
+# MISMA forma y tamano del sensor para que el cociente f sea limpio.
+#
+# REALIDAD ESTADISTICA (medido en esta maquina, campo 10x10, 6MV): un volumen
+# de este tamano (~0.7 mm^3) a 5 cm de profundidad recibe del orden de 1 cuenta
+# por cada 500k historias en modo analogo. Para una incertidumbre util (~1%)
+# hacen falta MUCHISIMAS historias y/o reduccion de varianza BIEN configurada
+# (ver Includes/VarianceReductionTechniques/SplittingBiasing.txt). Alternativa
+# recomendada para el cociente f: comparar este scorer con el DoseToWater del
+# propio detector (Scorer_SemiflexMC001.txt), que mide el MISMO volumen fisico,
+# de modo que ambos lados del cociente comparten tamano y forma.
+#
+# POSICIONAMIENTO: se coloca en el mismo punto geometrico que el CENTRO del
+# sensor cuando el detector esta a (MeasLateralX, MeasLateralY, MeasDepth).
+# Como este scorer NO lleva el offset del sensor (no hay cuerpo de detector que
+# girar), se coloca DIRECTAMENTE en la posicion deseada del punto de medida.
+#
+# RESTRICCION TOPAS 4.0 (verificada): un archivo incluido no puede leer en el
+# lado derecho de un "=" un parametro definido en el Main. Por eso este archivo
+# define AQUI dentro todos los parametros que necesita (prefijo de salida y la
+# posicion del punto). Edita el punto de medida en la seccion marcada abajo.
+# ============================================================================
+
+# ---- Punto de medida (EDITABLE). Debe coincidir con el del detector. --------
+# Profundidad del centro del volumen de referencia bajo la superficie del agua.
+d:Ge/PtDepth     = 5.0 cm
+# Posicion lateral del centro del volumen de referencia.
+d:Ge/PtLateralX  = 0. cm
+d:Ge/PtLateralY  = 0. cm
+# Cara de entrada del agua en coordenadas del fantoma (cubo simple: +15 cm).
+# CAMBIAR si se usa otro fantoma (ver DetectorPlacement.txt).
+d:Ge/PtWaterEntranceZ = 15. cm
+
+# ---- Geometria del volumen sensible replicado (cilindro BCF-10) -------------
+# Orientacion: en la medida real el detector esta perpendicular al haz, con su
+# eje longitudinal a lo largo de X. Replicamos esa orientacion (RotY = 90 deg)
+# para que el volumen promediado sea identico en forma al del sensor real.
+# NOTA: al ser un scorer en mundo paralelo NO se le asigna Material propio; mide
+# la dosis del agua del fantoma que ocupa ese volumen (DoseToWater). Asignarle
+# material exigiria registrarlo en Ph/Default/LayeredMassGeometryWorlds.
+# PARENT: se cuelga de IEC_P (igual que los scorers PDD/Perfil que SI funcionan),
+# NO del fantoma. Un scorer de mundo paralelo cuyo padre es un volumen del mundo
+# de masa (Phantom) no hereda bien la transformada y queda fuera del haz.
+# Coordenadas en IEC_P: el fantoma esta centrado en IEC_P, su cara de entrada en
+# Z = +15 cm, asi que la profundidad d -> TransZ = WaterEntranceZ - d (misma
+# formula que para el fantoma, porque el agua esta centrada en el origen IEC_P).
+s:Ge/PtWater/Type   = "TsCylinder"
+s:Ge/PtWater/Parent = "IEC_P"
+b:Ge/PtWater/IsParallel        = "True"
+s:Ge/PtWater/ParallelWorldName = "ScoringWorld_PtWater"
+s:Ge/PtWater/Color    = "magenta"
+d:Ge/PtWater/RMin = 0.   mm
+d:Ge/PtWater/RMax = 0.47 mm
+d:Ge/PtWater/HL   = 0.50 mm
+d:Ge/PtWater/RotY = 90. deg
+# Colocacion: directa en el punto de medida (sin offset de sensor).
+d:Ge/PtWater/TransX = Ge/PtLateralX cm
+d:Ge/PtWater/TransY = Ge/PtLateralY cm
+d:Ge/PtWater/TransZ = Ge/PtWaterEntranceZ - Ge/PtDepth cm
+
+# ---- Scorer ----------------------------------------------------------------
+s:Sc/PtWaterDose/Prefix        = "Results/Ref_"
+s:Sc/PtWaterDose/Component      = "PtWater"
+s:Sc/PtWaterDose/Quantity       = "DoseToWater"
+b:Sc/PtWaterDose/PreCalculateStoppingPowerRatios = "True"
+s:Sc/PtWaterDose/OutputFile     = Sc/PtWaterDose/Prefix + "PointWaterDose"
+s:Sc/PtWaterDose/OutputType     = "csv"
+s:Sc/PtWaterDose/IfOutputFileAlreadyExists = "Overwrite"
+sv:Sc/PtWaterDose/Report = 4 "Sum" "Mean" "Standard_Deviation" "Count_In_Bin"

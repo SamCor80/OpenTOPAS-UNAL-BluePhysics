@@ -1,146 +1,312 @@
-# SIMULACIÓN LINAC - SIN DETECTOR
+# ============================================================================
+#  SIMULACION LINAC - MAIN UNIFICADO
+#  Dosimetria en vivo con el detector BluePhysics Semiflex MC001
+# ============================================================================
+#  Este unico archivo corre TODOS los casos del proyecto. TOPAS 4.0 NO tiene
+#  condicionales: se elige el caso COMENTANDO / DESCOMENTANDO lineas en el
+#  "PANEL DE CONTROL" de abajo (misma convencion que la ejemplo LINAC de TOPAS
+#  y que el Main.txt original de este proyecto).
+#
+#  Ejecutar desde el directorio LINAC/:
+#        topas Main.txt
+#
+#  ---------------------------------------------------------------------------
+#  LOS TRES CASOS (ver PANEL DE CONTROL):
+#
+#  CASO A - FANTOMA VOXELIZADO (sin detector)
+#     PDD, perfiles y mapa superficial en mundos paralelos. Mide la dosis "del
+#     paciente" sin perturbar. Es tambien la REFERENCIA para los output factors
+#     y la base de comparacion del detector.
+#
+#  CASO B - DETECTOR SEMIFLEX (output factors y validacion del detector)
+#     Coloca el detector fisico dentro del agua y mide dosis en su sensor. Para
+#     el factor de perturbacion f = D_sensor / D_agua, correr ADEMAS el CASO C
+#     (referencia en agua) o el CASO A al mismo punto, con el mismo haz.
+#
+#  CASO C - REFERENCIA PUNTUAL EN AGUA (sin detector)
+#     Scorer virtual con la forma y volumen EXACTOS del sensor, en agua pura, en
+#     el mismo punto. Es el denominador del cociente f del CASO B.
+#
+#  CASO D - BUILD-UP CERCA DE LA INTERFAZ (sin detector)
+#     Columna fina (bins de 0.2 mm) en el primer cm bajo la superficie. Resuelve
+#     la curva de acumulacion de dosis donde NO hay equilibrio electronico.
+#     (El detector fisico NO sirve como sonda aqui; ver CAMBIOS_RECIENTES.md.)
+# ============================================================================
 
-# INCLUDES:
 
-# Geometrías:
+# ############################################################################
+# #####                        PANEL DE CONTROL                          #####
+# ############################################################################
+# Descomenta EXACTAMENTE el bloque del caso que quieras correr. Deja los demas
+# comentados. (Las geometrias base -Jaws, fantoma, coordenadas, fuente, World-
+# son comunes y estan mas abajo; aqui solo se elige DETECTOR si/no y QUE scorer.)
 
-includeFile = Includes/Geometries/Jaws.txt # Mandíbulas
-#includeFile = Includes/Geometries/MLC.txt # Colimador multihoja
-#includeFile = Includes/Geometries/BodyFlex_M317.txt # Detector BluePhysics M317
-includeFile = Includes/Geometries/WaterPhantomBox.txt # Fantoma - Cubo
-#includeFile = Includes/Geometries/WaterPhantomPTW_41023.txt # Fantoma - PTW Type 41023
+# ------------------------------- CASO A -------------------------------------
+# Fantoma voxelizado (sin detector): PDD + perfiles + mapa superficial.
+includeFile = Includes/Scoring/Scorer_PDD.txt
+includeFile = Includes/Scoring/Scorer_TransversalProfiles.txt
+includeFile = Includes/Scoring/Scorer_SurfaceMap.txt
 
-# Fuente:
+# ------------------------------- CASO B -------------------------------------
+# Detector Semiflex fisico + su scorer. (Descomenta estas DOS lineas y el
+# bloque POSICIONAMIENTO DEL DETECTOR mas abajo.)
+#includeFile = Includes/Geometries/Detectors/SemiflexMC001/SemiflexMC001.txt
+#includeFile = Includes/Scoring/Scorer_SemiflexMC001.txt
 
-#includeFile = Includes/Source/PhaseSpaceSource_Individual.txt  # Implementación de espacios de fase individuales
-includeFile = Includes/Source/PhaseSpaceSource_Multiple.txt  # Implementación múltiple de espacios de fase
+# ------------------------------- CASO C -------------------------------------
+# Referencia puntual en agua (sin detector), volumen = sensor.
+#includeFile = Includes/Scoring/Scorer_PointWater.txt
 
-# Scoring:
+# ------------------------------- CASO D -------------------------------------
+# Build-up fino cerca de la superficie (sin detector).
+#includeFile = Includes/Scoring/Scorer_BuildUp.txt
 
-includeFile = Includes/Scoring/PhaseSpaceScoring.txt
+# ----------------------- TAMANO DE CAMPO (output factors) -------------------
+# Para los output factors del CASO B, cambia aqui la apertura de las mandibulas
+# y repite la corrida en cada campo. Valores de apertura (una sola activa):
+## 10x10 cm (referencia):
+d:Ge/FieldX = 5. cm
+d:Ge/FieldY = 5. cm
+## 5x5 cm:
+#d:Ge/FieldX = 2.5 cm
+#d:Ge/FieldY = 2.5 cm
+## 20x20 cm:
+#d:Ge/FieldX = 10. cm
+#d:Ge/FieldY = 10. cm
+## 3x3 cm:
+#d:Ge/FieldX = 1.5 cm
+#d:Ge/FieldY = 1.5 cm
 
-# Técnicas de Reducción de Varianza:
-
+# --------------------- REDUCCION DE VARIANZA (on/off) -----------------------
+# "True" + el includeFile activan splitting dirigido + ruleta rusa. VERIFICADO
+# en esta maquina: con la ROI bien calibrada (ver el archivo incluido) multiplica
+# las cuentas en el volumen de medida ~x8 respecto al modo analogo. Poner "False"
+# y comentar el includeFile para una corrida analoga (de referencia o depuracion).
+# AVISO: la ROI de la ruleta rusa es DIRECCIONAL y su geometria depende del
+# montaje; si cambias la posicion del fantoma o de la slab Biasing, RECALIBRA
+# ROITrans/ROIRadius (hay una tabla de calibracion dentro del archivo incluido),
+# porque una ROI mal puesta SUPRIME la senal en vez de amplificarla.
+# --- VR ACTIVA (PRODUCCION) ---
+# Para las corridas de resultados (CASOS B/C) la reduccion de varianza va ACTIVA:
+# multiplica ~x8 las cuentas en el sensor, esencial por su tamano diminuto. Para
+# visualizar (ver la escena limpia sin la slab Biasing ni trazas clonadas) poner
+# "False" y comentar el includeFile.
+#b:Vr/UseVarianceReduction = "True"
 #includeFile = Includes/VarianceReductionTechniques/SplittingBiasing.txt
+# ############################################################################
+# #####                    FIN DEL PANEL DE CONTROL                      #####
+# ############################################################################
 
-# CONFIGURACIÓN:
 
-# Configuración Gráfica:
+# ----------------------------------------------------------------------------
+# GEOMETRIAS BASE (comunes a todos los casos)
+# ----------------------------------------------------------------------------
+# Colimacion secundaria (mandibulas): define el tamano de campo.
+includeFile = Includes/Geometries/Jaws.txt
 
-s:Gr/ViewA/Type = "OpenGL"
-iv:Gr/Color/TransparentRed = 4 255 0 255 200
-iv:Gr/Color/TransparentBlue = 4 0 0 255 200
-i:Gr/ViewA/WindowSizeX = 900
-i:Gr/ViewA/WindowSizeY = 900
-u:Gr/ViewA/Zoom = 2.
-d:Gr/ViewA/Theta = 90. deg
-d:Gr/ViewA/Phi = 0. deg
-s:Gr/ViewA/Projection = "Perspective"
-d:Gr/ViewA/PerspectiveAngle = 0. deg
-b:Gr/ViewA/IncludeAxes = "True"
-d:Gr/ViewA/AxesSize = 10. cm
-s:Gr/ViewA/AxesComponent = "World"
+# Fantoma: CUBO DE AGUA SIMPLE (HLZ = 15 cm, cara de entrada en Z = +15 cm).
+includeFile = Includes/Geometries/WaterPhantomBox.txt
 
-# Física:
 
+# ----------------------------------------------------------------------------
+# POSICIONAMIENTO DEL DETECTOR  (SOLO para el CASO B)
+# ----------------------------------------------------------------------------
+# Descomenta TODO este bloque solo cuando corras el CASO B (detector). Fija la
+# profundidad y la posicion lateral del sensor. Debe fijarse AQUI (TOPAS 4.0:
+# las transformaciones de un componente de un include solo se fijan desde el
+# archivo top-level). COMPENSACION DEL OFFSET DEL SENSOR: con RotY=90 el offset
+# local de +9.5 mm (eje Z del detector) se proyecta hacia -X del fantoma (frame
+# rotation de Geant4, verificado con diagnostico visual). Para dejar el sensor
+# en el eje central se SUMA el offset en TransX (+), de modo que la proyeccion
+# a -X lo devuelve a X=0. La profundidad la controla limpiamente TransZ.
+#
+s:Ge/SemiflexMC001/Parent = "Phantom"
+d:Ge/MeasDepth            = 5.0 cm    # profundidad del centro del sensor
+d:Ge/MeasLateralX         = 0. cm     # posicion lateral (perfil)
+d:Ge/MeasLateralY         = 0. cm
+d:Ge/WaterEntranceZ       = 15. cm    # cara de entrada del agua (cubo)
+d:Ge/SemiflexSensorOffset = 0.95 cm   # offset del sensor (+9.5 mm, su eje local)
+d:Ge/SemiflexMC001/RotX = 0.  deg
+d:Ge/SemiflexMC001/RotY = 90. deg     # eje del detector perpendicular al haz
+d:Ge/SemiflexMC001/RotZ = 0.  deg
+d:Ge/SemiflexMC001/TransX = Ge/MeasLateralX + Ge/SemiflexSensorOffset cm
+d:Ge/SemiflexMC001/TransY = Ge/MeasLateralY cm
+d:Ge/SemiflexMC001/TransZ = Ge/WaterEntranceZ - Ge/MeasDepth cm
+
+
+# ----------------------------------------------------------------------------
+# FUENTE - espacio de fase Varian TrueBeam 6 MV
+# ----------------------------------------------------------------------------
+# PRODUCCION: fuente COMBINADA de los 6 phsp (reparte el muestreo entre los seis
+# archivos del TrueBeam 6 MV -> mejor cobertura del espacio de fase que usar uno
+# solo). El numero de historias POR FUENTE se controla aqui abajo; el total es
+# 6 x ese valor. Se sobrescriben los valores "nativos" (~252 M c/u) del include.
+includeFile = Includes/Source/PhaseSpaceSource_Multiple.txt
+#
+# >>> PRESUPUESTO DE HISTORIAS (= tiempo de calculo) <<<
+# AVISO DE RAM (WSL): esta maquina tiene 8 nucleos pero WSL solo reserva ~7.7 GB
+# de la RAM de Windows para la VM (no es memoria dedicada) + 2 GB de swap. El
+# consumo crece con (nucleos activos) x (SplitNumber): con 8 hilos + split 40 40
+# la VM se colgo (~4 M hist) y con 4 hilos + split 20 20 tambien (~17 M hist),
+# por thrashing de la VM. Por eso ahora: NumberOfThreads = 3 (ver CONTROL GENERAL),
+# SplitNumber = 20 20 (SplittingBiasing.txt) y se lanza con ejecutar_casoB.sh,
+# que pone un tope de RAM (systemd-run) para que un desborde mate solo TOPAS.
+#
+# ERROR vs. HISTORIAS (anclado a datos REALES de esta maquina, no a estimaciones):
+# El error relativo de la DOSIS del sensor va como 1/sqrt(N). MEDIDO sobre el
+# SENSOR FISICO (no PointWater): la corrida de 50 M dio 64 cuentas en el sensor
+# y error ~15%. De ahi el escalado:
+#   N TOTAL = 6 x (valor de abajo).  Tiempo: ~2.500 hist/s con 3 hilos.
+#   HistPerSource    N total    tiempo aprox (3 hilos)   error dosis sensor
+#   --------------   --------   ----------------------   ------------------
+#     8.33 M         50 M       ~0.8 h  (ya corrida)     ~15 %
+#    33 M            200 M      ~3.1 h                   ~7.5 %
+#    75 M            450 M      ~7 h                     ~5.0 %
+#    83.3 M          500 M      ~7.8 h                   ~4.7 %   <-- ACTUAL
+#   133 M            800 M      ~12.5 h                  ~3.7 %
+# POR QUE MAS HISTORIAS Y NO MAS REDUCCION DE VARIANZA: la VR se recalibro
+# empiricamente para el sensor (barrido split/ROI, ver SplittingBiasing.txt) y la
+# config actual (split 20 20, ROI R=3 cm) ya es la mas eficiente que CABE en la
+# RAM de esta maquina: subir el split desborda los ~7.7 GB de la VM de WSL y la
+# cuelga (verificado: split 80 + ROI amplia llego a 6.1 GB y lo mato el OOM). Por
+# eso el unico camino para bajar el error del sensor es subir N. El error baja
+# solo con 1/sqrt(N): duplicar historias lo reduce x1.41. CONFIRMA siempre la
+# incertidumbre REAL en la columna Standard_Deviation del CSV del sensor.
+i:So/PhSp01/NumberOfHistoriesInRun = 83333335
+i:So/PhSp02/NumberOfHistoriesInRun = 83333333
+i:So/PhSp03/NumberOfHistoriesInRun = 83333333
+i:So/PhSp04/NumberOfHistoriesInRun = 83333333
+i:So/PhSp05/NumberOfHistoriesInRun = 83333333
+i:So/PhSp06/NumberOfHistoriesInRun = 83333333
+#
+# Alternativa para PRUEBAS RAPIDAS / VISUALIZACION: un solo phsp con pocas
+# historias. Comenta el includeFile Multiple y las 6 lineas de arriba, y
+# descomenta este bloque:
+#includeFile = Includes/Source/PhaseSpaceSource_Individual.txt
+#i:So/PhSp/PhaseSpaceMultipleUse  = 0
+#i:So/PhSp/NumberOfHistoriesInRun = 50
+
+
+# ----------------------------------------------------------------------------
+# FISICA
+# ----------------------------------------------------------------------------
 sv:Ph/Default/Modules = 1 "g4em-standard_opt4"
 
-# Control General:
+# ----------------------------------------------------------------------------
+# COMPROBACION DE SOLAPES  (CASO B: detector fisico dentro del agua)
+# ----------------------------------------------------------------------------
+# El detector es un CUERPO REAL alojado en el agua: si alguna pieza solapa con
+# el agua o entre si, Geant4/TOPAS da transporte incorrecto (o aborta). Con el
+# detector colocado a profundidad conviene verificarlo. En produccion se puede
+# desactivar para ganar tiempo de arranque.
+b:Ge/CheckForOverlaps           = "True"
+i:Ge/CheckForOverlapsResolution = 1000
 
-i:Ts/Seed = 1
-i:Ts/ShowHistoryCountAtInterval = 100000
-#b:Gr/Enable = "True"
-#b:Ts/UseQt = "True" # Cambiar a "False" para desactivar la Interfaz Gráfica
-b:Gr/Enable = "False"
-b:Ts/UseQt = "False"
-i:Ts/NumberOfThreads = 0
-b:Ts/ShowCPUTime = "True"
 
-# Definición del World:
-s:Ge/World/Material = "Air"
-d:Ge/World/LX = 5. m
-d:Ge/World/LY = 5. m
-d:Ge/World/LZ = 5. m
+# ----------------------------------------------------------------------------
+# CONTROL GENERAL  (MODO PRODUCCION: sin interfaz grafica)
+# ----------------------------------------------------------------------------
+i:Ts/Seed                       = 1
+i:Ts/ShowHistoryCountAtInterval = 1000000
+i:Ts/NumberOfThreads            = 3       # 3 de 8 nucleos: limita la RAM de las
+                                          # pistas clonadas por la VR. Con 4 hilos
+                                          # la corrida se colgo hacia 17 M historias
+                                          # por agotar la RAM de la VM de WSL (7.7 GB
+                                          # + 2 GB swap -> thrashing, WSL irresponsiva).
+                                          # 3 hilos dan mas margen de RAM. Lanzar
+                                          # SIEMPRE con ejecutar_casoB.sh, que ademas
+                                          # pone un tope de memoria (systemd-run) para
+                                          # que un desborde mate solo TOPAS, no la VM.
+b:Ts/ShowCPUTime                = "True"
+b:Gr/Enable                     = "True" # sin graficos (PRODUCCION)
+b:Ts/UseQt                      = "True"
+b:Ts/PauseBeforeQuit            = "True"
+# Para VISUALIZAR: Gr/Enable y Ts/UseQt en "True", NumberOfThreads = 1,
+# PauseBeforeQuit = "True", bajar las historias y descomentar un View_CasoX.
+
+# ----------------------------------------------------------------------------
+# VISUALIZADOR  (camaras OpenGL) - solo se usan con Gr/Enable = "True"
+# ----------------------------------------------------------------------------
+# Las vistas estan en un include POR CASO, porque cada caso centra la camara en
+# un componente distinto y hace visibles mundos paralelos distintos. Descomenta
+# el include del caso que estes visualizando (SOLO en modo visualizacion; en
+# PRODUCCION dejar los cuatro comentados).
+# Todas usan EJES NATIVOS de TOPAS (automaticos y etiquetados). Convencion de
+# direcciones IEC 61217: +Z hacia la superficie/fuente, el haz viaja en -Z, la
+# profundidad crece bajando. Detalle en cada include.
+includeFile = Includes/Config/View_CasoA.txt
+#includeFile = Includes/Config/View_CasoB.txt
+#includeFile = Includes/Config/View_CasoC.txt
+#includeFile = Includes/Config/View_CasoD.txt
+
+
+# ----------------------------------------------------------------------------
+# WORLD
+# ----------------------------------------------------------------------------
+s:Ge/World/Material  = "Air"
+d:Ge/World/LX        = 5. m
+d:Ge/World/LY        = 5. m
+d:Ge/World/LZ        = 5. m
 b:Ge/World/Invisible = "True"
 
-# Configuración Espacial:
 
-d:Ge/SSD = 100. cm
+# ----------------------------------------------------------------------------
+# CONFIGURACION ESPACIAL Y TAMANO DE CAMPO
+# ----------------------------------------------------------------------------
+d:Ge/SSD                          = 100. cm
 dc:Ge/SecondaryColimationPosition = 27.5 cm
 d:Ge/JawsX/SourceToUpstreamSurfaceDistance = Ge/SecondaryColimationPosition cm
 d:Ge/JawsY/SourceToUpstreamSurfaceDistance = Ge/JawsX/SourceToUpstreamSurfaceDistance + 7.81 cm
-d:Ge/MLC/SourceToUpstreamSurfaceDistance = Ge/JawsY/SourceToUpstreamSurfaceDistance + 7.81 cm
-# --------------------------------------------------
-# Apertura de la colimación secundaria:
-## 20x20cm:
-#d:Ge/JawsX/NegativeFieldSetting = -10. cm
-#d:Ge/JawsX/PositiveFieldSetting = 10. cm
-#d:Ge/JawsY/NegativeFieldSetting = -10. cm
-#d:Ge/JawsY/PositiveFieldSetting = 10. cm
-#dv:Ge/MLC/NegativeFieldSetting = 62 0. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10 -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. 0. cm
-#dv:Ge/MLC/PositiveFieldSetting = 62 0. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 0. cm
-## 10x10cm:
-d:Ge/JawsX/NegativeFieldSetting = -5. cm
-d:Ge/JawsX/PositiveFieldSetting = 5. cm
-d:Ge/JawsY/NegativeFieldSetting = -5. cm
-d:Ge/JawsY/PositiveFieldSetting = 5. cm
-#dv:Ge/MLC/NegativeFieldSetting = 62 0. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10 -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. 0. cm
-#dv:Ge/MLC/PositiveFieldSetting = 62 0. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 0. cm
-## 5x5cm:
-#d:Ge/JawsX/NegativeFieldSetting = -2.5 cm
-#d:Ge/JawsX/PositiveFieldSetting = 2.5 cm
-#d:Ge/JawsY/NegativeFieldSetting = -2.5 cm
-#d:Ge/JawsY/PositiveFieldSetting = 2.5 cm
-#dv:Ge/MLC/NegativeFieldSetting = 62 0. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10 -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. 0. cm
-#dv:Ge/MLC/PositiveFieldSetting = 62 0. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 0. cm
-## 1x1cm:
-#d:Ge/JawsX/NegativeFieldSetting = -0.5 cm
-#d:Ge/JawsX/PositiveFieldSetting = 0.5 cm
-#d:Ge/JawsY/NegativeFieldSetting = -0.5 cm
-#d:Ge/JawsY/PositiveFieldSetting = 0.5 cm
-#dv:Ge/MLC/NegativeFieldSetting = 62 0. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10 -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. -10. 0. cm
-#dv:Ge/MLC/PositiveFieldSetting = 62 0. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 10. 0. cm
+# Apertura simetrica a partir del tamano de campo elegido en el PANEL DE CONTROL.
+# (TOPAS no admite "-Param" ni mezclar literal-con-unidad y parametro; se usa
+# la multiplicacion por -1, que el parser si acepta.)
+d:Ge/JawsX/NegativeFieldSetting = -1. * Ge/FieldX cm
+d:Ge/JawsX/PositiveFieldSetting = Ge/FieldX cm
+d:Ge/JawsY/NegativeFieldSetting = -1. * Ge/FieldY cm
+d:Ge/JawsY/PositiveFieldSetting = Ge/FieldY cm
 
-# SISTEMAS DE COORDENADAS - IEC 61217 (2011):
 
+# ----------------------------------------------------------------------------
+# SISTEMAS DE COORDENADAS - IEC 61217 (2011)
+# ----------------------------------------------------------------------------
 ## Coordenadas Fijas - IEC_F
-s:Ge/IEC_F/Type = "Group"
+s:Ge/IEC_F/Type   = "Group"
 s:Ge/IEC_F/Parent = "World"
 d:Ge/IEC_F/TransX = 0. cm
 d:Ge/IEC_F/TransY = 0. cm
 d:Ge/IEC_F/TransZ = 0. cm
 
 ## Coordenadas Gantry - IEC_G
-s:Ge/IEC_G/Type = "Group"
+s:Ge/IEC_G/Type   = "Group"
 s:Ge/IEC_G/Parent = "IEC_F"
 d:Ge/IEC_G/TransX = 0. cm
 d:Ge/IEC_G/TransY = 0. cm
 d:Ge/IEC_G/TransZ = 0. cm
-dc:Ge/IEC_G/RotX = 0. deg
-dc:Ge/IEC_G/RotY = 0. deg
+dc:Ge/IEC_G/RotX  = 0. deg
+dc:Ge/IEC_G/RotY  = 0. deg
 
-## Coordenadas Colimación Haz - IEC_B
-s:Ge/IEC_B/Type = "Group"
+## Coordenadas Colimacion Haz - IEC_B
+s:Ge/IEC_B/Type   = "Group"
 s:Ge/IEC_B/Parent = "IEC_G"
 d:Ge/IEC_B/TransX = 0. cm
 d:Ge/IEC_B/TransY = 0. cm
 dc:Ge/IEC_B/TransZ = 0. cm
-dc:Ge/IEC_B/RotZ = 0. deg
+dc:Ge/IEC_B/RotZ  = 0. deg
 
 ## Coordenadas Soporte - IEC_S
-s:Ge/IEC_S/Type = "Group"
+s:Ge/IEC_S/Type   = "Group"
 s:Ge/IEC_S/Parent = "IEC_F"
 d:Ge/IEC_S/TransX = 0. cm
 dc:Ge/IEC_S/TransY = 0. cm
 d:Ge/IEC_S/TransZ = 0. cm
-dc:Ge/IEC_S/RotZ = 0. deg
+dc:Ge/IEC_S/RotZ  = 0. deg
 
 ## Coordenadas Paciente - IEC_P
-s:Ge/IEC_P/Type = "Group"
+s:Ge/IEC_P/Type   = "Group"
 s:Ge/IEC_P/Parent = "IEC_S"
 dc:Ge/IEC_P/TransX = 0. cm
 dc:Ge/IEC_P/TransY = 0. cm
 dc:Ge/IEC_P/TransZ = -15. cm
-dc:Ge/IEC_P/RotX = 0. deg
-dc:Ge/IEC_P/RotY = 0. deg
-dc:Ge/IEC_P/RotZ = 0. deg
+dc:Ge/IEC_P/RotX  = 0. deg
+dc:Ge/IEC_P/RotY  = 0. deg
+dc:Ge/IEC_P/RotZ  = 0. deg

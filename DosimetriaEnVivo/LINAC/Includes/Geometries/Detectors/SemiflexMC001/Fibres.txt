@@ -1,0 +1,150 @@
+# ============================================================================
+# Items 6 y 7 - Fibras ópticas Ø0.25 (r 0.125).  Plano: 6 (F2-F7).
+# PMMA (ESKA POF). Las dos fibras corren juntas dentro del jacket (centradas
+# en x -/+0.125) y en los últimos 5.00 hacen un S-bend hacia los canales del
+# coupler (fibra 6 central a x 0; fibra 7 lateral/Cherenkov a x +1.040).
+# Ambas terminan en Z 9.00 (base del sensor).
+#
+# Los S-bends se aproximan, como en la hoja 6, por un cilindro recto inclinado
+# (G4Tubs tilted): 1.43 deg la central, 10.37 deg la lateral. La forma exacta
+# curva solo existe en el STEP; el efecto dosimétrico de la aproximación es
+# despreciable (fibras de 0.25 mm en PMMA).
+#
+# CONTENCIÓN FÍSICA (sin solapes entre hermanos):
+#   - tramo recto en jacket, Z -29.2..-8.0  -> hijo de JacketA
+#   - tramo recto en jacket, Z -39.2..-29.2 -> hijo de JacketB
+#   - S-bend, Z -8.0..-3.0                  -> hijo de ResinR1
+#   - tramo recto en coupler, Z -3.0..9.0   -> hijo de CouplerBody
+# ============================================================================
+
+# ===================== FIBRA 6 - CENTRAL (item 6) ===========================
+
+# ------- F4a: tramo recto en jacket (bore), x -0.125, Z -29.2..-8.0 ----------
+s:Ge/SemiflexMC001/Fib6JacketA/Parent        = "SemiflexMC001/JacketA"
+s:Ge/SemiflexMC001/Fib6JacketA/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/Fib6JacketA/Material      = "OpticalFibre"
+d:Ge/SemiflexMC001/Fib6JacketA/RMin          = 0. mm
+d:Ge/SemiflexMC001/Fib6JacketA/RMax          = 0.125 mm
+d:Ge/SemiflexMC001/Fib6JacketA/HL            = 10.60 mm
+d:Ge/SemiflexMC001/Fib6JacketA/TransX        = -0.125 mm
+d:Ge/SemiflexMC001/Fib6JacketA/TransZ        = 0. mm
+s:Ge/SemiflexMC001/Fib6JacketA/Color         = "FibreBeige"
+s:Ge/SemiflexMC001/Fib6JacketA/DrawingStyle  = "Solid"
+
+# ------- F4b: tramo recto en jacket (cono), x -0.125, Z -39.2..-29.2 ---------
+s:Ge/SemiflexMC001/Fib6JacketB/Parent        = "SemiflexMC001/JacketB"
+s:Ge/SemiflexMC001/Fib6JacketB/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/Fib6JacketB/Material      = "OpticalFibre"
+d:Ge/SemiflexMC001/Fib6JacketB/RMin          = 0. mm
+d:Ge/SemiflexMC001/Fib6JacketB/RMax          = 0.125 mm
+d:Ge/SemiflexMC001/Fib6JacketB/HL            = 5.00 mm
+d:Ge/SemiflexMC001/Fib6JacketB/TransX        = -0.125 mm
+d:Ge/SemiflexMC001/Fib6JacketB/TransZ        = 0. mm
+s:Ge/SemiflexMC001/Fib6JacketB/Color         = "FibreBeige"
+s:Ge/SemiflexMC001/Fib6JacketB/DrawingStyle  = "Solid"
+
+# ------- F6: S-bend aprox. (tilt 1.43 deg), x -0.125 -> 0, Z -8.0..-3.0 ------
+# Hijo de ResinR1 (centro Z -16.10). cz_glob -5.50 -> rel +10.60.
+s:Ge/SemiflexMC001/Fib6Bend/Parent        = "SemiflexMC001/ResinR1"
+s:Ge/SemiflexMC001/Fib6Bend/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/Fib6Bend/Material      = "OpticalFibre"
+d:Ge/SemiflexMC001/Fib6Bend/RMin          = 0. mm
+d:Ge/SemiflexMC001/Fib6Bend/RMax          = 0.125 mm
+d:Ge/SemiflexMC001/Fib6Bend/HL            = 2.4960 mm
+d:Ge/SemiflexMC001/Fib6Bend/RotY          = -1.4321 deg
+d:Ge/SemiflexMC001/Fib6Bend/TransX        = -0.0625 mm
+d:Ge/SemiflexMC001/Fib6Bend/TransZ        = 10.60 mm
+s:Ge/SemiflexMC001/Fib6Bend/Color         = "FibreBeige"
+s:Ge/SemiflexMC001/Fib6Bend/DrawingStyle  = "Solid"
+
+# ------- F2: tramo recto en canal central K3, x 0, Z -3.0..9.0 ---------------
+# Cruza la junta del coupler (Z 0), así que se parte igual que el coupler:
+#   F2low  Z -3.0..0.0   hijo de CouplerLow  (centro Z -1.50)
+#   F2high Z  0.15..9.0  hijo de CouplerHigh (centro Z 5.075)
+s:Ge/SemiflexMC001/Fib6CouplerLow/Parent        = "SemiflexMC001/CouplerLow"
+s:Ge/SemiflexMC001/Fib6CouplerLow/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/Fib6CouplerLow/Material      = "OpticalFibre"
+d:Ge/SemiflexMC001/Fib6CouplerLow/RMin          = 0. mm
+d:Ge/SemiflexMC001/Fib6CouplerLow/RMax          = 0.125 mm
+d:Ge/SemiflexMC001/Fib6CouplerLow/HL            = 1.50 mm
+d:Ge/SemiflexMC001/Fib6CouplerLow/TransX        = 0. mm
+d:Ge/SemiflexMC001/Fib6CouplerLow/TransZ        = 0. mm
+s:Ge/SemiflexMC001/Fib6CouplerLow/Color         = "FibreBeige"
+s:Ge/SemiflexMC001/Fib6CouplerLow/DrawingStyle  = "Solid"
+
+s:Ge/SemiflexMC001/Fib6CouplerHigh/Parent        = "SemiflexMC001/CouplerHigh"
+s:Ge/SemiflexMC001/Fib6CouplerHigh/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/Fib6CouplerHigh/Material      = "OpticalFibre"
+d:Ge/SemiflexMC001/Fib6CouplerHigh/RMin          = 0. mm
+d:Ge/SemiflexMC001/Fib6CouplerHigh/RMax          = 0.125 mm
+d:Ge/SemiflexMC001/Fib6CouplerHigh/HL            = 4.425 mm
+d:Ge/SemiflexMC001/Fib6CouplerHigh/TransX        = 0. mm
+d:Ge/SemiflexMC001/Fib6CouplerHigh/TransZ        = -0.50 mm
+s:Ge/SemiflexMC001/Fib6CouplerHigh/Color         = "FibreBeige"
+s:Ge/SemiflexMC001/Fib6CouplerHigh/DrawingStyle  = "Solid"
+
+# ===================== FIBRA 7 - LATERAL / CHERENKOV (item 7) ================
+
+# ------- F5a: tramo recto en jacket (bore), x +0.125, Z -29.2..-8.0 ----------
+s:Ge/SemiflexMC001/Fib7JacketA/Parent        = "SemiflexMC001/JacketA"
+s:Ge/SemiflexMC001/Fib7JacketA/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/Fib7JacketA/Material      = "OpticalFibre"
+d:Ge/SemiflexMC001/Fib7JacketA/RMin          = 0. mm
+d:Ge/SemiflexMC001/Fib7JacketA/RMax          = 0.125 mm
+d:Ge/SemiflexMC001/Fib7JacketA/HL            = 10.60 mm
+d:Ge/SemiflexMC001/Fib7JacketA/TransX        = 0.125 mm
+d:Ge/SemiflexMC001/Fib7JacketA/TransZ        = 0. mm
+s:Ge/SemiflexMC001/Fib7JacketA/Color         = "FibreBeige"
+s:Ge/SemiflexMC001/Fib7JacketA/DrawingStyle  = "Solid"
+
+# ------- F5b: tramo recto en jacket (cono), x +0.125, Z -39.2..-29.2 ---------
+s:Ge/SemiflexMC001/Fib7JacketB/Parent        = "SemiflexMC001/JacketB"
+s:Ge/SemiflexMC001/Fib7JacketB/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/Fib7JacketB/Material      = "OpticalFibre"
+d:Ge/SemiflexMC001/Fib7JacketB/RMin          = 0. mm
+d:Ge/SemiflexMC001/Fib7JacketB/RMax          = 0.125 mm
+d:Ge/SemiflexMC001/Fib7JacketB/HL            = 5.00 mm
+d:Ge/SemiflexMC001/Fib7JacketB/TransX        = 0.125 mm
+d:Ge/SemiflexMC001/Fib7JacketB/TransZ        = 0. mm
+s:Ge/SemiflexMC001/Fib7JacketB/Color         = "FibreBeige"
+s:Ge/SemiflexMC001/Fib7JacketB/DrawingStyle  = "Solid"
+
+# ------- F7: S-bend aprox. (tilt 10.37 deg), x +0.125 -> +1.040, Z -8.0..-3.0 -
+# Hijo de ResinR1 (centro Z -16.10). cz_glob -5.50 -> rel +10.60.
+s:Ge/SemiflexMC001/Fib7Bend/Parent        = "SemiflexMC001/ResinR1"
+s:Ge/SemiflexMC001/Fib7Bend/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/Fib7Bend/Material      = "OpticalFibre"
+d:Ge/SemiflexMC001/Fib7Bend/RMin          = 0. mm
+d:Ge/SemiflexMC001/Fib7Bend/RMax          = 0.125 mm
+d:Ge/SemiflexMC001/Fib7Bend/HL            = 2.5160 mm
+d:Ge/SemiflexMC001/Fib7Bend/RotY          = -10.3704 deg
+d:Ge/SemiflexMC001/Fib7Bend/TransX        = 0.5825 mm
+d:Ge/SemiflexMC001/Fib7Bend/TransZ        = 10.60 mm
+s:Ge/SemiflexMC001/Fib7Bend/Color         = "FibreBeige"
+s:Ge/SemiflexMC001/Fib7Bend/DrawingStyle  = "Solid"
+
+# ------- F3: tramo recto en canal lateral K5, x +1.040, Z -3.0..9.0 ----------
+# Cruza la junta del coupler (Z 0); se parte igual:
+#   F3low  Z -3.0..0.0   hijo de CouplerLow  (centro Z -1.50)
+#   F3high Z  0.15..9.0  hijo de CouplerHigh (centro Z 5.075)
+s:Ge/SemiflexMC001/Fib7CouplerLow/Parent        = "SemiflexMC001/CouplerLow"
+s:Ge/SemiflexMC001/Fib7CouplerLow/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/Fib7CouplerLow/Material      = "OpticalFibre"
+d:Ge/SemiflexMC001/Fib7CouplerLow/RMin          = 0. mm
+d:Ge/SemiflexMC001/Fib7CouplerLow/RMax          = 0.125 mm
+d:Ge/SemiflexMC001/Fib7CouplerLow/HL            = 1.50 mm
+d:Ge/SemiflexMC001/Fib7CouplerLow/TransX        = 1.040 mm
+d:Ge/SemiflexMC001/Fib7CouplerLow/TransZ        = 0. mm
+s:Ge/SemiflexMC001/Fib7CouplerLow/Color         = "FibreBeige"
+s:Ge/SemiflexMC001/Fib7CouplerLow/DrawingStyle  = "Solid"
+
+s:Ge/SemiflexMC001/Fib7CouplerHigh/Parent        = "SemiflexMC001/CouplerHigh"
+s:Ge/SemiflexMC001/Fib7CouplerHigh/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/Fib7CouplerHigh/Material      = "OpticalFibre"
+d:Ge/SemiflexMC001/Fib7CouplerHigh/RMin          = 0. mm
+d:Ge/SemiflexMC001/Fib7CouplerHigh/RMax          = 0.125 mm
+d:Ge/SemiflexMC001/Fib7CouplerHigh/HL            = 4.425 mm
+d:Ge/SemiflexMC001/Fib7CouplerHigh/TransX        = 1.040 mm
+d:Ge/SemiflexMC001/Fib7CouplerHigh/TransZ        = -0.50 mm
+s:Ge/SemiflexMC001/Fib7CouplerHigh/Color         = "FibreBeige"
+s:Ge/SemiflexMC001/Fib7CouplerHigh/DrawingStyle  = "Solid"

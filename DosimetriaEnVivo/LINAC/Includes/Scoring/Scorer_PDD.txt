@@ -1,4 +1,6 @@
-#s:Ge/Message = "Results/"
+# Prefijo de salida definido AQUI dentro (TOPAS 4.0: un include no puede leer
+# en el lado derecho un parametro definido en el Main, p. ej. Ge/OutputDir).
+s:Sc/PDD/Prefix = "Results/Voxel_"
 
 # PDD
 s:Ge/PDD/Type = "TsBox"
@@ -6,22 +8,26 @@ s:Ge/PDD/Parent = "IEC_P"
 b:Ge/PDD/IsParallel = "True"
 s:Ge/PDD/ParallelWorldName = "ScoringWorld_PDD"
 s:Ge/PDD/Color = "blue"
+# Extension en Z: la columna cubre de 5 mm EN AIRE (sobre la superficie del agua
+# en Z=+15.5) hasta el fondo del fantoma (Z=-15). Rango total 30.5 cm -> HLZ
+# 15.25 cm, centro en TransZ=+0.25 cm, 305 bins de 1 mm. Los 5 mm sobresalientes
+# en aire capturan la condicion de entrada del haz (coherente con Scorer_BuildUp).
 d:Ge/PDD/HLX = 2.5 mm
 d:Ge/PDD/HLY = 2.5 mm
-d:Ge/PDD/HLZ = 15.5 cm
+d:Ge/PDD/HLZ = 15.25 cm
 d:Ge/PDD/TransX = 0. cm
 d:Ge/PDD/TransY = 0. cm
-d:Ge/PDD/TransZ = 0.5 cm
+d:Ge/PDD/TransZ = 0.25 cm
 d:Ge/PDD/RotX = 180. deg
 b:Ge/PDD/IsVolumetricallyDivided = "True"
 i:Ge/PDD/XBins = 1
 i:Ge/PDD/YBins = 1
-i:Ge/PDD/ZBins = 310
+i:Ge/PDD/ZBins = 305
 s:Sc/PDD/Quantity = "DoseToMedium"
 s:Sc/PDD/Component = "PDD"
 b:Sc/PDD/PreCalculateStoppingPowerRatios = "True"
 b:Sc/PDD/PropagateToChildren = "True"
-s:Sc/PDD/OutputFile = Ge/OutputDir + "PDD"
+s:Sc/PDD/OutputFile = Sc/PDD/Prefix + "PDD"
 s:Sc/PDD/OutputType = "csv"
 s:Sc/PDD/IfOutputFileAlreadyExists = "Overwrite"
 sv:Sc/PDD/Report = 4 "Sum" "Mean" "Standard_Deviation" "Count_In_Bin"

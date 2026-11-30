@@ -1,0 +1,148 @@
+# ============================================================================
+# Item 2 - Cap (ABS negro).  Plano: 5 y 6 (sólidos C1-C6).
+# Ø6.90 cilindro 10.40 + hemisferio SR3.45; altura total 13.85 desde cara A.
+# En el ensamblaje la cara A del cap está en Z 0.15 (gap cap-cuerpo 0.15).
+#
+#   C1  TsCylinder  r 0..3.450             Z 0.150 .. 10.550   (cilindro)
+#   C2  TsSphere    r 3.450 hemisf. super. centro en Z 10.550 (-> tip Z 14.00)
+#   C3  counterbore r 2.675                Z 0.150 .. 1.800    (aire)
+#   C4  bore flat   r 2.275                Z 0.150 .. 10.000   (aire)
+#   C5  4x marker   r 0.500 radial         Z 9.500  (0/90/180/270)
+#   C6  1x marker   r 0.500 radial 0 (+X)  Z 7.600
+#
+# IMPLEMENTACIÓN: el interior del cap se modela con una cavidad de aire
+# (AirCap, r 2.675, Z 0.150..10.000) que aloja al coupler y al sensor. El
+# escalón del bore (C4, más estrecho) se recrea con un anillo ABS (CapBoreRing,
+# r 2.275..2.675, Z 1.800..10.000) hijo de AirCap. Así el coupler ocupa una
+# sola cavidad continua (un único corte en Z 0.15, la junta física cap-cuerpo).
+# ============================================================================
+
+# ------- C1: cilindro del cap Ø6.90, Z 0.150 .. 10.550 (HL = 5.20) -----------
+s:Ge/SemiflexMC001/CapCyl/Parent        = "SemiflexMC001"
+s:Ge/SemiflexMC001/CapCyl/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/CapCyl/Material      = "ABS"
+d:Ge/SemiflexMC001/CapCyl/RMin          = 0. mm
+d:Ge/SemiflexMC001/CapCyl/RMax          = 3.45 mm
+d:Ge/SemiflexMC001/CapCyl/HL            = 5.20 mm
+d:Ge/SemiflexMC001/CapCyl/TransZ        = 5.35 mm
+s:Ge/SemiflexMC001/CapCyl/Color         = "TransparentLightGrey"
+s:Ge/SemiflexMC001/CapCyl/DrawingStyle  = "Solid"
+
+# ------- C2: hemisferio superior SR3.45, centro en Z 10.550 ------------------
+# TsSphere con DTheta 0..90 deg => hemisferio hacia +Z (punta en Z 14.00).
+s:Ge/SemiflexMC001/CapDome/Parent         = "SemiflexMC001"
+s:Ge/SemiflexMC001/CapDome/Type           = "TsSphere"
+s:Ge/SemiflexMC001/CapDome/Material       = "ABS"
+d:Ge/SemiflexMC001/CapDome/RMin           = 0. mm
+d:Ge/SemiflexMC001/CapDome/RMax           = 3.45 mm
+d:Ge/SemiflexMC001/CapDome/SPhi           = 0. deg
+d:Ge/SemiflexMC001/CapDome/DPhi           = 360. deg
+d:Ge/SemiflexMC001/CapDome/STheta         = 0. deg
+d:Ge/SemiflexMC001/CapDome/DTheta         = 90. deg
+d:Ge/SemiflexMC001/CapDome/TransZ         = 10.55 mm
+s:Ge/SemiflexMC001/CapDome/Color          = "TransparentLightGrey"
+s:Ge/SemiflexMC001/CapDome/DrawingStyle   = "Solid"
+
+# ------- AirCap: cavidad interior del cap (C3+C4), r 2.675, Z 0.150..10.000 --
+# Hijo de CapCyl (centro Z 5.35). Centro AirCap Z (0.15+10)/2 = 5.075 -> rel -0.275.
+# Es el PADRE del coupler (parte alta), el sensor y los tramos altos de fibra.
+s:Ge/SemiflexMC001/AirCap/Parent        = "SemiflexMC001/CapCyl"
+s:Ge/SemiflexMC001/AirCap/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/AirCap/Material      = "DryAir"
+d:Ge/SemiflexMC001/AirCap/RMin          = 0. mm
+d:Ge/SemiflexMC001/AirCap/RMax          = 2.675 mm
+d:Ge/SemiflexMC001/AirCap/HL            = 4.925 mm
+d:Ge/SemiflexMC001/AirCap/TransZ        = -0.275 mm
+s:Ge/SemiflexMC001/AirCap/Color         = "lightblue"
+s:Ge/SemiflexMC001/AirCap/DrawingStyle  = "Wireframe"
+
+# ------- CapBoreRing: anillo ABS que recrea el escalón del bore C4 -----------
+# r 2.275..2.675, Z 1.800..10.000. Hijo de AirCap (centro Z 5.075).
+# Centro anillo Z (1.8+10)/2 = 5.90 -> rel a AirCap = 0.825.
+s:Ge/SemiflexMC001/CapBoreRing/Parent        = "SemiflexMC001/AirCap"
+s:Ge/SemiflexMC001/CapBoreRing/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/CapBoreRing/Material      = "ABS"
+d:Ge/SemiflexMC001/CapBoreRing/RMin          = 2.275 mm
+d:Ge/SemiflexMC001/CapBoreRing/RMax          = 2.675 mm
+d:Ge/SemiflexMC001/CapBoreRing/HL            = 4.10 mm
+d:Ge/SemiflexMC001/CapBoreRing/TransZ        = 0.825 mm
+s:Ge/SemiflexMC001/CapBoreRing/Color         = "TransparentLightGrey"
+s:Ge/SemiflexMC001/CapBoreRing/DrawingStyle  = "Solid"
+
+# ------- C5/C6: agujeros marcadores Ø1.00 radiales ciegos --------------------
+# La hoja 5 define 5 agujeros marcadores Ø1.00 (r 0.50) ciegos, radiales, de
+# fondo plano a r 3.00 (profundidad 0.45) en la pared ABS del cap:
+#   C5: 4x a Z 9.500 (phi 0/90/180/270 deg) ;  C6: 1x a Z 7.600 (phi 0, +X).
+# Se modelan como cilindros de AIRE con eje radial, hijos de CapCyl, alojados
+# en la pared r 3.00 .. ~3.40 (longitud radial 0.40 mm, HL 0.20), sin tocar la
+# cavidad AirCap (r <= 2.675). El extremo exterior se retrae a r 3.40 para que
+# las aristas del cilindro recto (radio 0.50) no sobresalgan de la superficie
+# CURVA del CapCyl (r 3.45): arista externa sqrt(3.40^2 + 0.50^2) = 3.437 <
+# 3.45 mm. Centro radial = (3.00+3.40)/2 = 3.20 mm.
+# Orientación: eje +X/-X -> RotY=90; eje +Y/-Y -> RotX=90.
+# CapCyl centro Z 5.35: a Z 9.500 -> rel 4.15 ; a Z 7.600 -> rel 2.25.
+
+# C5a: marcador a Z 9.500, phi 0 deg (+X)
+s:Ge/SemiflexMC001/CapMarkC5a/Parent        = "SemiflexMC001/CapCyl"
+s:Ge/SemiflexMC001/CapMarkC5a/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/CapMarkC5a/Material      = "DryAir"
+d:Ge/SemiflexMC001/CapMarkC5a/RMin          = 0. mm
+d:Ge/SemiflexMC001/CapMarkC5a/RMax          = 0.50 mm
+d:Ge/SemiflexMC001/CapMarkC5a/HL            = 0.20 mm
+d:Ge/SemiflexMC001/CapMarkC5a/RotY          = 90. deg
+d:Ge/SemiflexMC001/CapMarkC5a/TransX        = 3.20 mm
+d:Ge/SemiflexMC001/CapMarkC5a/TransZ        = 4.15 mm
+s:Ge/SemiflexMC001/CapMarkC5a/Color         = "lightblue"
+s:Ge/SemiflexMC001/CapMarkC5a/DrawingStyle  = "Solid"
+
+# C5b: marcador a Z 9.500, phi 90 deg (+Y)
+s:Ge/SemiflexMC001/CapMarkC5b/Parent        = "SemiflexMC001/CapCyl"
+s:Ge/SemiflexMC001/CapMarkC5b/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/CapMarkC5b/Material      = "DryAir"
+d:Ge/SemiflexMC001/CapMarkC5b/RMin          = 0. mm
+d:Ge/SemiflexMC001/CapMarkC5b/RMax          = 0.50 mm
+d:Ge/SemiflexMC001/CapMarkC5b/HL            = 0.20 mm
+d:Ge/SemiflexMC001/CapMarkC5b/RotX          = 90. deg
+d:Ge/SemiflexMC001/CapMarkC5b/TransY        = 3.20 mm
+d:Ge/SemiflexMC001/CapMarkC5b/TransZ        = 4.15 mm
+s:Ge/SemiflexMC001/CapMarkC5b/Color         = "lightblue"
+s:Ge/SemiflexMC001/CapMarkC5b/DrawingStyle  = "Solid"
+
+# C5c: marcador a Z 9.500, phi 180 deg (-X)
+s:Ge/SemiflexMC001/CapMarkC5c/Parent        = "SemiflexMC001/CapCyl"
+s:Ge/SemiflexMC001/CapMarkC5c/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/CapMarkC5c/Material      = "DryAir"
+d:Ge/SemiflexMC001/CapMarkC5c/RMin          = 0. mm
+d:Ge/SemiflexMC001/CapMarkC5c/RMax          = 0.50 mm
+d:Ge/SemiflexMC001/CapMarkC5c/HL            = 0.20 mm
+d:Ge/SemiflexMC001/CapMarkC5c/RotY          = 90. deg
+d:Ge/SemiflexMC001/CapMarkC5c/TransX        = -3.20 mm
+d:Ge/SemiflexMC001/CapMarkC5c/TransZ        = 4.15 mm
+s:Ge/SemiflexMC001/CapMarkC5c/Color         = "lightblue"
+s:Ge/SemiflexMC001/CapMarkC5c/DrawingStyle  = "Solid"
+
+# C5d: marcador a Z 9.500, phi 270 deg (-Y)
+s:Ge/SemiflexMC001/CapMarkC5d/Parent        = "SemiflexMC001/CapCyl"
+s:Ge/SemiflexMC001/CapMarkC5d/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/CapMarkC5d/Material      = "DryAir"
+d:Ge/SemiflexMC001/CapMarkC5d/RMin          = 0. mm
+d:Ge/SemiflexMC001/CapMarkC5d/RMax          = 0.50 mm
+d:Ge/SemiflexMC001/CapMarkC5d/HL            = 0.20 mm
+d:Ge/SemiflexMC001/CapMarkC5d/RotX          = 90. deg
+d:Ge/SemiflexMC001/CapMarkC5d/TransY        = -3.20 mm
+d:Ge/SemiflexMC001/CapMarkC5d/TransZ        = 4.15 mm
+s:Ge/SemiflexMC001/CapMarkC5d/Color         = "lightblue"
+s:Ge/SemiflexMC001/CapMarkC5d/DrawingStyle  = "Solid"
+
+# C6: marcador a Z 7.600, phi 0 deg (+X)
+s:Ge/SemiflexMC001/CapMarkC6/Parent        = "SemiflexMC001/CapCyl"
+s:Ge/SemiflexMC001/CapMarkC6/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/CapMarkC6/Material      = "DryAir"
+d:Ge/SemiflexMC001/CapMarkC6/RMin          = 0. mm
+d:Ge/SemiflexMC001/CapMarkC6/RMax          = 0.50 mm
+d:Ge/SemiflexMC001/CapMarkC6/HL            = 0.20 mm
+d:Ge/SemiflexMC001/CapMarkC6/RotY          = 90. deg
+d:Ge/SemiflexMC001/CapMarkC6/TransX        = 3.20 mm
+d:Ge/SemiflexMC001/CapMarkC6/TransZ        = 2.25 mm
+s:Ge/SemiflexMC001/CapMarkC6/Color         = "lightblue"
+s:Ge/SemiflexMC001/CapMarkC6/DrawingStyle  = "Solid"

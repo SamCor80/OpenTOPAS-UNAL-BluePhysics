@@ -1,0 +1,139 @@
+# ============================================================================
+# Item 3 - Coupler (BMF TOUGH resin).  Plano: 4 y 6 (sólidos K1-K9).
+# Cuerpo Ø4.40 x 13.00 + collar Ø5.18 x 1.50 a 3.00 de la base.
+# Base del coupler en Z -3.00 (reposa sobre la cara del cuerpo).
+#
+#   K1  TsCylinder r 0..2.200             Z -3.000 .. 10.000 (cuerpo)
+#   K2  TsCylinder r 0..2.590 (collar)    Z  0.000 ..  1.500
+#   K7  cavidad sensor r 0.500            Z  9.000 .. 10.000  -> aloja item 4
+#   K3  canal central r 0.160  x 0        Z -3.000 ..  9.000  -> fibra 6
+#   K5  canal lateral r 0.160  x +1.040   Z -3.000 ..  9.000  -> fibra 7
+#   K4/K6 conos de entrada r0.300->0.160  Z -3.000 .. -2.000  (en Fibres.txt)
+#   K8/K9 agujeros radiales ciegos r0.300
+#
+# El cuerpo del coupler cruza la junta física cap-cuerpo (Z = 0), que separa la
+# cavidad de aire del bore (AirBore) de la del cap (AirCap). Por eso se parte
+# una sola vez en Z = 0:
+#   CouplerLow  (BMF) Z -3.000 .. 0.000   hijo de AirBore  (base en el bore)
+#   CouplerHigh (BMF) Z  0.150 .. 10.000  hijo de AirCap   (dentro del cap)
+# El tramo Z 0.000..0.150 es el gap cap-cuerpo (sellante/aire, item 10).
+# El collar es un anillo (r 2.20..2.59) para no solapar con CouplerHigh.
+# Los canales y la cavidad del sensor los materializan el sensor (Sensor.txt)
+# y las fibras (Fibres.txt), hijos de estos tramos del coupler.
+# ============================================================================
+
+# ------- CouplerLow: base del coupler en el bore, Z -3.000 .. 0.000 ----------
+# Hijo de AirBore (centro Z -14.60). Centro Z -1.50 -> rel 13.10.
+s:Ge/SemiflexMC001/CouplerLow/Parent        = "SemiflexMC001/AirBore"
+s:Ge/SemiflexMC001/CouplerLow/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/CouplerLow/Material      = "BMF_TOUGH"
+d:Ge/SemiflexMC001/CouplerLow/RMin          = 0. mm
+d:Ge/SemiflexMC001/CouplerLow/RMax          = 2.20 mm
+d:Ge/SemiflexMC001/CouplerLow/HL            = 1.50 mm
+d:Ge/SemiflexMC001/CouplerLow/TransZ        = 13.10 mm
+s:Ge/SemiflexMC001/CouplerLow/Color         = "TransparentYellow"
+s:Ge/SemiflexMC001/CouplerLow/DrawingStyle  = "Solid"
+
+# ------- CouplerHigh: cuerpo del coupler en el cap, Z 0.150 .. 10.000 --------
+# Hijo de AirCap (centro Z 5.075). Centro Z 5.075 -> rel 0.00.
+s:Ge/SemiflexMC001/CouplerHigh/Parent        = "SemiflexMC001/AirCap"
+s:Ge/SemiflexMC001/CouplerHigh/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/CouplerHigh/Material      = "BMF_TOUGH"
+d:Ge/SemiflexMC001/CouplerHigh/RMin          = 0. mm
+d:Ge/SemiflexMC001/CouplerHigh/RMax          = 2.20 mm
+d:Ge/SemiflexMC001/CouplerHigh/HL            = 4.925 mm
+d:Ge/SemiflexMC001/CouplerHigh/TransZ        = 0. mm
+s:Ge/SemiflexMC001/CouplerHigh/Color         = "TransparentYellow"
+s:Ge/SemiflexMC001/CouplerHigh/DrawingStyle  = "Solid"
+
+# ------- K2: collar (anillo r 2.20..2.59), Z 0.150 .. 1.500 ------------------
+# Hijo de AirCap (centro Z 5.075). Centro Z 0.825 -> rel -4.25.
+# Anular (RMin 2.20) para no solapar con CouplerHigh (r 0..2.20).
+s:Ge/SemiflexMC001/CouplerCollar/Parent        = "SemiflexMC001/AirCap"
+s:Ge/SemiflexMC001/CouplerCollar/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/CouplerCollar/Material      = "BMF_TOUGH"
+d:Ge/SemiflexMC001/CouplerCollar/RMin          = 2.20 mm
+d:Ge/SemiflexMC001/CouplerCollar/RMax          = 2.59 mm
+d:Ge/SemiflexMC001/CouplerCollar/HL            = 0.675 mm
+d:Ge/SemiflexMC001/CouplerCollar/TransZ        = -4.25 mm
+s:Ge/SemiflexMC001/CouplerCollar/Color         = "TransparentYellow"
+s:Ge/SemiflexMC001/CouplerCollar/DrawingStyle  = "Solid"
+
+# ------- K8/K9: agujeros radiales ciegos Ø0.60 (r 0.300) --------------------
+# Hoja 4 (nota 6) y hoja 6: agujeros radiales ciegos r 0.300, 0.52 de prof.
+# (fondo plano a r 1.68), medidos en Z desde la base del coupler (base a
+# Z -3.00 en ensamblaje):
+#   K8: 4x a Z-base 12.50 -> Z 9.500 (phi 0/90/180/270 deg)
+#   K9: 1x a Z-base 11.00 -> Z 8.000 (phi 180 deg, -X)
+# Se modelan como cilindros de AIRE con eje radial, hijos de CouplerHigh,
+# alojados en r 1.68 .. ~2.17. El extremo exterior se retrae a r 2.17 para que
+# las aristas del cilindro recto (radio 0.30) no sobresalgan de la superficie
+# CURVA del coupler (r 2.20): arista externa sqrt(2.17^2 + 0.30^2) = 2.191 <
+# 2.20 mm. Longitud radial 0.49 mm (HL 0.245); centro radial = 1.925 mm.
+# CouplerHigh centro Z 5.075: Z 9.500 -> rel 4.425 ; Z 8.000 -> rel 2.925.
+# Orientación: eje +X/-X -> RotY=90; eje +Y/-Y -> RotX=90.
+
+# K8a: Z 9.500, phi 0 deg (+X)
+s:Ge/SemiflexMC001/CouplerHoleK8a/Parent        = "SemiflexMC001/CouplerHigh"
+s:Ge/SemiflexMC001/CouplerHoleK8a/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/CouplerHoleK8a/Material      = "DryAir"
+d:Ge/SemiflexMC001/CouplerHoleK8a/RMin          = 0. mm
+d:Ge/SemiflexMC001/CouplerHoleK8a/RMax          = 0.30 mm
+d:Ge/SemiflexMC001/CouplerHoleK8a/HL            = 0.245 mm
+d:Ge/SemiflexMC001/CouplerHoleK8a/RotY          = 90. deg
+d:Ge/SemiflexMC001/CouplerHoleK8a/TransX        = 1.925 mm
+d:Ge/SemiflexMC001/CouplerHoleK8a/TransZ        = 4.425 mm
+s:Ge/SemiflexMC001/CouplerHoleK8a/Color         = "lightblue"
+s:Ge/SemiflexMC001/CouplerHoleK8a/DrawingStyle  = "Solid"
+
+# K8b: Z 9.500, phi 90 deg (+Y)
+s:Ge/SemiflexMC001/CouplerHoleK8b/Parent        = "SemiflexMC001/CouplerHigh"
+s:Ge/SemiflexMC001/CouplerHoleK8b/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/CouplerHoleK8b/Material      = "DryAir"
+d:Ge/SemiflexMC001/CouplerHoleK8b/RMin          = 0. mm
+d:Ge/SemiflexMC001/CouplerHoleK8b/RMax          = 0.30 mm
+d:Ge/SemiflexMC001/CouplerHoleK8b/HL            = 0.245 mm
+d:Ge/SemiflexMC001/CouplerHoleK8b/RotX          = 90. deg
+d:Ge/SemiflexMC001/CouplerHoleK8b/TransY        = 1.925 mm
+d:Ge/SemiflexMC001/CouplerHoleK8b/TransZ        = 4.425 mm
+s:Ge/SemiflexMC001/CouplerHoleK8b/Color         = "lightblue"
+s:Ge/SemiflexMC001/CouplerHoleK8b/DrawingStyle  = "Solid"
+
+# K8c: Z 9.500, phi 180 deg (-X)
+s:Ge/SemiflexMC001/CouplerHoleK8c/Parent        = "SemiflexMC001/CouplerHigh"
+s:Ge/SemiflexMC001/CouplerHoleK8c/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/CouplerHoleK8c/Material      = "DryAir"
+d:Ge/SemiflexMC001/CouplerHoleK8c/RMin          = 0. mm
+d:Ge/SemiflexMC001/CouplerHoleK8c/RMax          = 0.30 mm
+d:Ge/SemiflexMC001/CouplerHoleK8c/HL            = 0.245 mm
+d:Ge/SemiflexMC001/CouplerHoleK8c/RotY          = 90. deg
+d:Ge/SemiflexMC001/CouplerHoleK8c/TransX        = -1.925 mm
+d:Ge/SemiflexMC001/CouplerHoleK8c/TransZ        = 4.425 mm
+s:Ge/SemiflexMC001/CouplerHoleK8c/Color         = "lightblue"
+s:Ge/SemiflexMC001/CouplerHoleK8c/DrawingStyle  = "Solid"
+
+# K8d: Z 9.500, phi 270 deg (-Y)
+s:Ge/SemiflexMC001/CouplerHoleK8d/Parent        = "SemiflexMC001/CouplerHigh"
+s:Ge/SemiflexMC001/CouplerHoleK8d/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/CouplerHoleK8d/Material      = "DryAir"
+d:Ge/SemiflexMC001/CouplerHoleK8d/RMin          = 0. mm
+d:Ge/SemiflexMC001/CouplerHoleK8d/RMax          = 0.30 mm
+d:Ge/SemiflexMC001/CouplerHoleK8d/HL            = 0.245 mm
+d:Ge/SemiflexMC001/CouplerHoleK8d/RotX          = 90. deg
+d:Ge/SemiflexMC001/CouplerHoleK8d/TransY        = -1.925 mm
+d:Ge/SemiflexMC001/CouplerHoleK8d/TransZ        = 4.425 mm
+s:Ge/SemiflexMC001/CouplerHoleK8d/Color         = "lightblue"
+s:Ge/SemiflexMC001/CouplerHoleK8d/DrawingStyle  = "Solid"
+
+# K9: Z 8.000, phi 180 deg (-X)
+s:Ge/SemiflexMC001/CouplerHoleK9/Parent        = "SemiflexMC001/CouplerHigh"
+s:Ge/SemiflexMC001/CouplerHoleK9/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/CouplerHoleK9/Material      = "DryAir"
+d:Ge/SemiflexMC001/CouplerHoleK9/RMin          = 0. mm
+d:Ge/SemiflexMC001/CouplerHoleK9/RMax          = 0.30 mm
+d:Ge/SemiflexMC001/CouplerHoleK9/HL            = 0.245 mm
+d:Ge/SemiflexMC001/CouplerHoleK9/RotY          = 90. deg
+d:Ge/SemiflexMC001/CouplerHoleK9/TransX        = -1.925 mm
+d:Ge/SemiflexMC001/CouplerHoleK9/TransZ        = 2.925 mm
+s:Ge/SemiflexMC001/CouplerHoleK9/Color         = "lightblue"
+s:Ge/SemiflexMC001/CouplerHoleK9/DrawingStyle  = "Solid"

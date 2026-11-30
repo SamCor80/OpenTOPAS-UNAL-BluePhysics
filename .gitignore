@@ -1,3 +1,33 @@
-**/PhaseSpaces/
-**/Results/
-**/Proyectos_Prueba/
+# Entorno virtual para extraccion de PDF (no versionar)
+.venv-pdf/
+
+# Artefactos generados por TOPAS
+*.wrl
+TopasParameterDump_Run_*.html
+
+# Espacios de fase (archivos muy grandes, NO versionar)
+DosimetriaEnVivo/LINAC/PhaseSpaces/
+*.phsp
+
+# Resultados de simulacion y archivos usados para obtenerlos (no versionar)
+DosimetriaEnVivo/LINAC/Results/
+
+# Documentacion pesada e indices de TOPAS (no concierne a la simulacion)
+TOPAS Documentation.pdf
+TOPAS_Documentation.txt
+TOPAS_Documentation_INDEX.md
+DosimetriaEnVivo/LINAC/Docs/CONSULTAR_DOC_TOPAS.md
+
+# Documentos de guion, exposicion, bitacora y explicaciones sencillas (no operativos)
+DosimetriaEnVivo/LINAC/Docs/Presentacion/
+DosimetriaEnVivo/LINAC/Docs/PRESENTACION_estructura.md
+DosimetriaEnVivo/LINAC/Docs/CASOS_Y_DOSIMETRIA.md
+DosimetriaEnVivo/LINAC/Docs/GUIA_SCRIPTS_explicacion_sencilla.md
+DosimetriaEnVivo/LINAC/Docs/CAMBIOS_RECIENTES.md
+
+# Scripts de graficacion (se usa el notebook en su lugar)
+DosimetriaEnVivo/LINAC/Tests/graficar_casoA.py
+DosimetriaEnVivo/LINAC/generar_visualizaciones.sh
+
+# Todo lo que esté fuera de DosimetriaEnVivo/LINAC/ no concierne a esta simulacion
+/Proyectos_Prueba/

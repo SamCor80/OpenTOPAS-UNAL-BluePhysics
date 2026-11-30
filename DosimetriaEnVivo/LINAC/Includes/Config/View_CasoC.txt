@@ -1,0 +1,34 @@
+# ============================================================================
+# VISTA DE VISUALIZACION - CASO C (referencia puntual en agua)
+# ----------------------------------------------------------------------------
+# UNA sola vista con los EJES NATIVOS de TOPAS (automaticos y etiquetados),
+# centrados en el volumen de referencia PtWater.
+#
+# CONVENCION DE DIRECCIONES (IEC 61217, sistema del PACIENTE / IEC_P):
+#   +Z apunta hacia la SUPERFICIE del agua y la FUENTE (hacia arriba). El haz
+#      viaja en sentido -Z (penetra en el agua); la PROFUNDIDAD crece bajando
+#      (hacia -Z) desde la cara de entrada en Z=+15 cm.
+#   +X, +Y son las direcciones transversales (laterales) del perfil.
+# Por eso la FLECHA +Z del eje nativo apunta del punto de medida hacia la
+# superficie/fuente: es correcto, no es el sentido del haz.
+#
+# AxesSize = 5 cm = profundidad de medida: la rama +Z del eje llega justo a la
+# superficie del agua, de modo que su longitud representa la PROFUNDIDAD. (Los
+# ejes nativos se extienden en ambos sentidos; la rama -Z penetra 5 cm mas.)
+# El volumen de referencia PtWater vive en el mundo paralelo ScoringWorld_PtWater,
+# que la vista debe hacer visible para dibujar el cilindro.
+# ============================================================================
+
+s:Gr/ViewA/Type            = "OpenGL"
+i:Gr/ViewA/WindowSizeX     = 1000
+i:Gr/ViewA/WindowSizeY     = 1000
+s:Gr/ViewA/CenterOn        = "PtWater"
+u:Gr/ViewA/Zoom            = 12.
+d:Gr/ViewA/Theta           = 75. deg
+d:Gr/ViewA/Phi             = 20. deg
+s:Gr/ViewA/Projection      = "Orthogonal"
+b:Gr/ViewA/IncludeAxes     = "True"      # EJES NATIVOS de TOPAS (automaticos, etiquetados)
+d:Gr/ViewA/AxesSize        = 5. cm       # +Z llega a la superficie (= profundidad 5 cm)
+s:Gr/ViewA/AxesComponent   = "PtWater"
+sv:Gr/ViewA/VisibleWorlds  = 2 "World" "ScoringWorld_PtWater"
+b:Gr/ViewA/HiddenLineRemovalForTrajectories = "True"

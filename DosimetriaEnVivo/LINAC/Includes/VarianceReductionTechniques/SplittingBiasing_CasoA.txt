@@ -1,0 +1,91 @@
+# ============================================================================
+# REDUCCION DE VARIANZA PARA EL CASO A  (PDD + perfiles + mapa + fluencia)
+# ----------------------------------------------------------------------------
+# DIFERENCIA CLAVE CON LA VR DEL CASO B/C (SplittingBiasing.txt):
+# El Caso B/C mide en UN PUNTO diminuto (el sensor, ~0.7 mm^3), asi que su VR es
+# agresiva (SplitNumber 20 20) y DIRECCIONAL: una ruleta rusa con ROI estrecha
+# centrada en ese punto, que MATA los fotones que no apuntan al sensor.
+#
+# El Caso A mide dosis DISTRIBUIDA: toda la columna de profundidad (PDD, 0-30 cm),
+# todo el ancho del campo (perfiles) y toda la superficie (mapa). Por eso:
+#   1) NO se puede usar una ROI puntual: mataria todo lo que no apunta a ese
+#      punto y VACIARIA el resto de la PDD/perfiles/mapa (ya ocurrio: una PDD de
+#      prueba con la VR puntual salio totalmente en cero).
+#   2) NO hace falta un SplitNumber alto: los voxels del Caso A son grandes
+#      (p.ej. PDD 5x5x1 mm = 25 mm^3, ~36x el sensor) y YA reciben muchas cuentas
+#      de forma natural (~3500 cuentas a 25 mm sin VR). Un split modesto basta.
+#
+# TECNICA ADOPTADA (TOPAS doc 4.0, cap. 16.2 "Geometrical Particle Splitting"):
+#   - Splitting geometrico de fotones al entrar al fantoma: SplitNumber 8 8
+#     (importancia acumulada 64; vs 1600 del caso B/C). Clona lo justo para
+#     reducir el ruido en TODOS los voxels por igual.
+#   - Ruleta rusa DESACTIVADA ("False" "False"). La doc (16.2) permite apagarla:
+#     asi NO se elimina ningun foton por su direccion -> ningun voxel se vacia.
+#     Al no haber ROI direccional, no hacen falta ROIRadius/ROITrans.
+#
+# COSTE EN RAM: bajo. El consumo sube con (hilos) x (SplitNumber). Con split 8
+# (vs 20 del B/C) y sin clones dirigidos acumulandose, la RAM es bastante MENOR
+# que en el caso B/C. Seguir usando NumberOfThreads = 3 y el tope de RAM del
+# lanzador por precaucion, pero no deberia acercarse al limite.
+#
+# COMO SE USA: en el Main del Caso A, poner  b:Vr/UseVarianceReduction = "True"
+# e includeFile de ESTE archivo (NO el SplittingBiasing.txt del caso B/C).
+# ============================================================================
+
+# ---- Lamina de splitting (misma geometria probada, antes del fantoma) ------
+s:Ge/Biasing/Type   = "TsBox"
+s:Ge/Biasing/Parent = "IEC_B"
+d:Ge/Biasing/HLX = 12. cm
+d:Ge/Biasing/HLY = 12. cm
+d:Ge/Biasing/HLZ = 0.25 cm
+d:Ge/Biasing/TransZ = -0.25 cm
+d:Ge/Biasing/RotX = 180. deg
+s:Ge/Biasing/DrawingStyle = "Wireframe"
+b:Ge/Biasing/IsParallel = "True"
+
+s:Ge/SubcompBiasing1/Type   = "TsBox"
+s:Ge/SubcompBiasing1/Parent = "Biasing"
+d:Ge/SubcompBiasing1/HLX = 12. cm
+d:Ge/SubcompBiasing1/HLY = 12. cm
+d:Ge/SubcompBiasing1/HLZ = 0.125 cm
+d:Ge/SubcompBiasing1/TransZ = 0.125 cm
+s:Ge/SubcompBiasing1/Color = "yellow"
+s:Ge/SubcompBiasing1/DrawingStyle = "Wireframe"
+b:Ge/SubcompBiasing1/IsParallel = "True"
+
+s:Ge/SubcompBiasing2/Type   = "TsBox"
+s:Ge/SubcompBiasing2/Parent = "Biasing"
+d:Ge/SubcompBiasing2/HLX = 12. cm
+d:Ge/SubcompBiasing2/HLY = 12. cm
+d:Ge/SubcompBiasing2/HLZ = 0.125 cm
+d:Ge/SubcompBiasing2/TransZ = -0.125 cm
+s:Ge/SubcompBiasing2/Color = "red"
+s:Ge/SubcompBiasing2/DrawingStyle = "Wireframe"
+b:Ge/SubcompBiasing2/IsParallel = "True"
+
+# ---- Splitting geometrico de fotones (MODESTO, no direccional) -------------
+s:Vr/ParticleSplit/Type          = "GeometricalParticleSplit"
+sv:Vr/ParticleSplit/ParticleName = 1 "gamma"
+s:Vr/ParticleSplit/Component     = "Biasing"
+sv:Vr/ParticleSplit/SubComponents = 2 "SubcompBiasing2" "SubcompBiasing1"
+s:Vr/ParticleSplit/SplitAxis     = "zaxis"
+# Split 8 8 -> importancia acumulada 64 (modesto; suficiente para voxels grandes,
+# RAM baja). Subir a 12 12 (144) solo si la cola profunda de la PDD sigue ruidosa
+# y la RAM lo permite.
+iv:Vr/ParticleSplit/SplitNumber  = 2 8 8
+bv:Vr/ParticleSplit/Symmetric    = 2 "False" "False"
+
+# ---- Ruleta rusa DESACTIVADA (clave para NO vaciar voxels) -----------------
+# "False" "False" = no se juega ruleta en ninguno de los dos subcomponentes.
+# Sin ROI direccional: todos los fotones splitteados siguen vivos hacia donde
+# vayan, asi que TODA la PDD / perfiles / mapa se benefician del splitting por
+# igual. (TOPAS doc 4.0, 16.2: la ruleta rusa de este proceso es opcional.)
+#
+# NOTA (verificado): ROIRadius y ROITrans DEBEN definirse SIEMPRE aunque la
+# ruleta este en "False" (el proceso GeometricalParticleSplit los lee al
+# configurarse; si faltan, TOPAS aborta con "ROIRadius has not been defined").
+# Con la ruleta desactivada estos valores NO afectan el transporte; se ponen
+# amplios e inocuos. Todos los ejemplos de la doc (16.2) los definen siempre.
+d:Vr/ParticleSplit/RussianRoulette/ROIRadius = 20. cm
+d:Vr/ParticleSplit/RussianRoulette/ROITrans  = 100. cm
+bv:Vr/ParticleSplit/RussianRoulette = 2 "False" "False"

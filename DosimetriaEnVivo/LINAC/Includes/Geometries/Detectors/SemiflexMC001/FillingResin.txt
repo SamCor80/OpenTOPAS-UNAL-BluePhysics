@@ -1,0 +1,37 @@
+# ============================================================================
+# Item 8 - Resina de relleno (Smooth-Cast 321 + UVO, poliuretano).
+# Plano: 6 (R1, R2). Rellena el interior del cuerpo (bore y agujero de
+# fibra) alrededor del jacket y las fibras, hasta la base del coupler.
+#
+#   R1  TsCylinder r 0..2.200  Z -29.200 .. -3.000  (bore, menos F1,F6,F7)
+#   R2  TsCylinder r 0..1.190  Z -39.200 .. -29.200 (agujero de fibra, menos F1)
+#
+# NESTING (sustracciones booleanas de la hoja 6):
+#   BodyCyl  -> ResinR1   (la resina reemplaza al ABS en el bore)
+#   BodyCone -> ResinR2   (la resina reemplaza al ABS en el agujero del cono)
+# El jacket y las fibras cuelgan de la resina (ver Jacket.txt / Fibres.txt).
+# ============================================================================
+
+# ------- R1: resina en el bore, Z -29.200 .. -3.000 (HL = 13.10) -------------
+# Hijo de AirBore (centro Z -14.60). Centro global R1 = -16.10 -> rel -1.50.
+s:Ge/SemiflexMC001/ResinR1/Parent        = "SemiflexMC001/AirBore"
+s:Ge/SemiflexMC001/ResinR1/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/ResinR1/Material      = "FillingResin"
+d:Ge/SemiflexMC001/ResinR1/RMin          = 0. mm
+d:Ge/SemiflexMC001/ResinR1/RMax          = 2.20 mm
+d:Ge/SemiflexMC001/ResinR1/HL            = 13.10 mm
+d:Ge/SemiflexMC001/ResinR1/TransZ        = -1.50 mm
+s:Ge/SemiflexMC001/ResinR1/Color         = "TransparentGreen"
+s:Ge/SemiflexMC001/ResinR1/DrawingStyle  = "Solid"
+
+# ------- R2: resina en el agujero del cono, Z -39.200 .. -29.200 (HL = 5.00) -
+# Hijo de AirConeHole (centro Z -34.20). Centro global R2 = -34.20 -> rel 0.00.
+s:Ge/SemiflexMC001/ResinR2/Parent        = "SemiflexMC001/AirConeHole"
+s:Ge/SemiflexMC001/ResinR2/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/ResinR2/Material      = "FillingResin"
+d:Ge/SemiflexMC001/ResinR2/RMin          = 0. mm
+d:Ge/SemiflexMC001/ResinR2/RMax          = 1.19 mm
+d:Ge/SemiflexMC001/ResinR2/HL            = 5.00 mm
+d:Ge/SemiflexMC001/ResinR2/TransZ        = 0. mm
+s:Ge/SemiflexMC001/ResinR2/Color         = "TransparentGreen"
+s:Ge/SemiflexMC001/ResinR2/DrawingStyle  = "Solid"

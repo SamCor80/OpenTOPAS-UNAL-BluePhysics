@@ -1,0 +1,162 @@
+# ============================================================================
+# >>> ARCHIVO OBSOLETO (Legacy). Su funcion esta ahora en el CASO B de ../Main.txt.
+#     Si se ejecuta, hacerlo DESDE LA RAIZ LINAC/ :  topas Legacy/Main_Semiflex_Fase1.txt
+#     (includeFile relativos a LINAC/). Se conserva solo como referencia historica.
+# CASO MINIMO DE VALIDACION - FASE 1
+# Dosimetria con el detector Semiflex MC001 en el cubo de agua.
+# ----------------------------------------------------------------------------
+# Objetivo de este archivo: comprobar que la "tuberia" completa funciona de
+# principio a fin:
+#       fuente (espacio de fase) -> fantoma de agua -> detector fisico ->
+#       scorer del volumen sensible -> archivo de salida CSV
+#
+# Es deliberadamente MINIMO y RAPIDO (pocas historias) para verificar que el
+# scorer del sensor produce dosis NO nula con estadistica razonable, antes de
+# invertir tiempo de computo en el barrido de puntos (Fase 3).
+#
+# Ejecutar (desde el directorio LINAC/):
+#       topas Main_Semiflex_Fase1.txt
+#
+# Criterio de exito:
+#   1) Se genera Results/Semiflex_SemiflexDose.csv con dosis NO nula.
+#   2) La dosis es consistente, en forma, con el voxel equivalente del
+#      Scorer_PDD.txt a la misma profundidad (el sesgo es el factor
+#      detector<->agua a documentar, no un error).
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+# GEOMETRIAS
+# ----------------------------------------------------------------------------
+# Colimacion secundaria (mandibulas). Define el tamano de campo.
+includeFile = Includes/Geometries/Jaws.txt
+
+# Fantoma: CUBO DE AGUA SIMPLE (para validacion rapida; cambiar a PTW mas tarde).
+includeFile = Includes/Geometries/WaterPhantomBox.txt
+
+# Detector Semiflex MC001 (geometria).
+includeFile = Includes/Geometries/Detectors/SemiflexMC001/SemiflexMC001.txt
+
+# ----------------------------------------------------------------------------
+# POSICIONAMIENTO DEL DETECTOR (perpendicular al haz)
+# ----------------------------------------------------------------------------
+# Se fija AQUI, en el archivo TOP-LEVEL (requisito de esta version de TOPAS: las
+# transformaciones de un componente definido en un include solo pueden fijarse
+# desde el archivo superior, no desde otro include hermano).
+# Includes/Config/DetectorPlacement.txt se conserva como PLANTILLA documentada.
+#
+# El detector se coloca como HIJO del agua (Parent = "Phantom") para que Geant4
+# lo aloje DENTRO del agua sin solapes (el agua es su volumen madre).
+s:Ge/SemiflexMC001/Parent = "Phantom"
+d:Ge/MeasDepth            = 1.5 cm   # profundidad del centro del sensor en agua
+d:Ge/MeasLateralX         = 0. cm    # posicion lateral del sensor (perfil)
+d:Ge/MeasLateralY         = 0. cm
+d:Ge/WaterEntranceZ       = 15. cm   # cara de entrada del agua en IEC_P (cubo)
+d:Ge/SemiflexSensorOffset = 0.95 cm  # offset del sensor (+9.5 mm en su eje local)
+d:Ge/SemiflexMC001/RotX = 0.  deg
+d:Ge/SemiflexMC001/RotY = 90. deg    # eje del detector perpendicular al haz (a lo largo de X)
+d:Ge/SemiflexMC001/RotZ = 0.  deg
+d:Ge/SemiflexMC001/TransX = Ge/MeasLateralX - Ge/SemiflexSensorOffset cm
+d:Ge/SemiflexMC001/TransY = Ge/MeasLateralY cm
+d:Ge/SemiflexMC001/TransZ = Ge/WaterEntranceZ - Ge/MeasDepth cm
+
+# ----------------------------------------------------------------------------
+# FUENTE
+# ----------------------------------------------------------------------------
+# Un solo archivo de espacio de fase (mas rapido que los 6 combinados).
+includeFile = Includes/Source/PhaseSpaceSource_Individual.txt
+
+# Para la validacion limitamos el numero de historias. Al usar
+# PhaseSpaceMultipleUse = 0, TOPAS usa EXACTAMENTE este numero de historias.
+i:So/PhSp/PhaseSpaceMultipleUse  = 0
+i:So/PhSp/NumberOfHistoriesInRun = 2000000
+
+# ----------------------------------------------------------------------------
+# SCORING
+# ----------------------------------------------------------------------------
+# El scorer del detector define su propio prefijo de salida INTERNAMENTE
+# (ver Includes/Scoring/Scorer_SemiflexMC001.txt), porque esta version de TOPAS
+# no permite que un include lea un parametro del archivo padre. La salida sera:
+#   Results/Semiflex_SemiflexDose.csv  y  Results/Semiflex_SemiflexDoseToWater.csv
+includeFile = Includes/Scoring/Scorer_SemiflexMC001.txt
+
+# ----------------------------------------------------------------------------
+# FISICA
+# ----------------------------------------------------------------------------
+sv:Ph/Default/Modules = 1 "g4em-standard_opt4"
+
+# ----------------------------------------------------------------------------
+# CONTROL GENERAL (modo produccion/validacion: sin interfaz grafica)
+# ----------------------------------------------------------------------------
+i:Ts/Seed                      = 1
+i:Ts/ShowHistoryCountAtInterval = 100000
+i:Ts/NumberOfThreads           = 0      # 0 = todos los nucleos disponibles
+b:Ts/ShowCPUTime               = "True"
+b:Gr/Enable                    = "False"
+b:Ts/UseQt                     = "False"
+
+# ----------------------------------------------------------------------------
+# WORLD
+# ----------------------------------------------------------------------------
+s:Ge/World/Material  = "Air"
+d:Ge/World/LX        = 5. m
+d:Ge/World/LY        = 5. m
+d:Ge/World/LZ        = 5. m
+b:Ge/World/Invisible = "True"
+
+# ----------------------------------------------------------------------------
+# CONFIGURACION ESPACIAL Y TAMANO DE CAMPO (10x10 cm en el isocentro)
+# ----------------------------------------------------------------------------
+d:Ge/SSD                       = 100. cm
+dc:Ge/SecondaryColimationPosition = 27.5 cm
+d:Ge/JawsX/SourceToUpstreamSurfaceDistance = Ge/SecondaryColimationPosition cm
+d:Ge/JawsY/SourceToUpstreamSurfaceDistance = Ge/JawsX/SourceToUpstreamSurfaceDistance + 7.81 cm
+# Apertura 10x10 cm:
+d:Ge/JawsX/NegativeFieldSetting = -5. cm
+d:Ge/JawsX/PositiveFieldSetting =  5. cm
+d:Ge/JawsY/NegativeFieldSetting = -5. cm
+d:Ge/JawsY/PositiveFieldSetting =  5. cm
+
+# ----------------------------------------------------------------------------
+# SISTEMAS DE COORDENADAS - IEC 61217 (2011)  (identico a Main.txt)
+# ----------------------------------------------------------------------------
+## Coordenadas Fijas - IEC_F
+s:Ge/IEC_F/Type   = "Group"
+s:Ge/IEC_F/Parent = "World"
+d:Ge/IEC_F/TransX = 0. cm
+d:Ge/IEC_F/TransY = 0. cm
+d:Ge/IEC_F/TransZ = 0. cm
+
+## Coordenadas Gantry - IEC_G
+s:Ge/IEC_G/Type   = "Group"
+s:Ge/IEC_G/Parent = "IEC_F"
+d:Ge/IEC_G/TransX = 0. cm
+d:Ge/IEC_G/TransY = 0. cm
+d:Ge/IEC_G/TransZ = 0. cm
+dc:Ge/IEC_G/RotX  = 0. deg
+dc:Ge/IEC_G/RotY  = 0. deg
+
+## Coordenadas Colimacion Haz - IEC_B
+s:Ge/IEC_B/Type   = "Group"
+s:Ge/IEC_B/Parent = "IEC_G"
+d:Ge/IEC_B/TransX = 0. cm
+d:Ge/IEC_B/TransY = 0. cm
+dc:Ge/IEC_B/TransZ = 0. cm
+dc:Ge/IEC_B/RotZ  = 0. deg
+
+## Coordenadas Soporte - IEC_S
+s:Ge/IEC_S/Type   = "Group"
+s:Ge/IEC_S/Parent = "IEC_F"
+d:Ge/IEC_S/TransX = 0. cm
+dc:Ge/IEC_S/TransY = 0. cm
+d:Ge/IEC_S/TransZ = 0. cm
+dc:Ge/IEC_S/RotZ  = 0. deg
+
+## Coordenadas Paciente - IEC_P
+s:Ge/IEC_P/Type   = "Group"
+s:Ge/IEC_P/Parent = "IEC_S"
+dc:Ge/IEC_P/TransX = 0. cm
+dc:Ge/IEC_P/TransY = 0. cm
+dc:Ge/IEC_P/TransZ = -15. cm
+dc:Ge/IEC_P/RotX  = 0. deg
+dc:Ge/IEC_P/RotY  = 0. deg
+dc:Ge/IEC_P/RotZ  = 0. deg

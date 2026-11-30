@@ -1,0 +1,116 @@
+# ============================================================================
+# POSICIONAMIENTO DEL DETECTOR SEMIFLEX MC001 EN EL FANTOMA DE AGUA  (Fase 2)
+# ----------------------------------------------------------------------------
+# PLANTILLA de colocacion del detector en el punto de medida. Basta cambiar la
+# profundidad y la posicion lateral para mover la sonda a cualquier punto.
+#
+# >>> COMO USARLO (IMPORTANTE) <<<
+# En esta version de TOPAS (4.0), las transformaciones de un componente que se
+# definio dentro de un include SOLO pueden fijarse desde el archivo TOP-LEVEL
+# (el .txt que se ejecuta con "topas ..."), NO desde otro include hermano.
+# Por eso este bloque esta pensado para COPIARSE/PEGARSE dentro del archivo
+# top-level (ver Main_Semiflex_Fase1.txt, que ya lo lleva incorporado), DESPUES
+# del include del detector:
+#       includeFile = Includes/Geometries/Detectors/SemiflexMC001/SemiflexMC001.txt
+#       # ... pegar aqui el contenido de este archivo ...
+# Se conserva como referencia unica de la logica de posicionamiento.
+#
+# ----------------------------------------------------------------------------
+# ORIENTACION: PERPENDICULAR AL HAZ (convencion de medida dosimetrica real)
+# ----------------------------------------------------------------------------
+# En una medida real de PDD/perfiles en tanque de agua, la sonda Semiflex se
+# introduce HORIZONTAL: su eje longitudinal queda PERPENDICULAR al eje del haz.
+# El haz viaja a lo largo del eje Z del sistema paciente (IEC_P), hacia -Z.
+#
+# El detector esta modelado con su eje longitudinal a lo largo de su Z LOCAL.
+# Para dejarlo perpendicular al haz lo giramos 90 grados alrededor de Y:
+#       RotY = 90 deg   ->   el eje Z local del detector apunta ahora en +X de IEC_P
+# Asi la sonda "entra de lado" (a lo largo de X) y el haz incide radialmente
+# sobre el sensor cilindrico, igual que en la medida real.
+#
+# ----------------------------------------------------------------------------
+# VOLUMEN MADRE: EL DETECTOR ES HIJO DEL AGUA
+# ----------------------------------------------------------------------------
+# El detector debe colgar del agua (Parent = "Phantom"), no de IEC_P. Asi Geant4
+# lo aloja DENTRO del agua (el agua es su volumen madre y el detector desplaza
+# el agua que ocupa). Si colgara de IEC_P seria "hermano" de la caja de agua y
+# se solaparia con ella -> TOPAS aborta por solape geometrico.
+#
+# ----------------------------------------------------------------------------
+# OFFSET DEL SENSOR (clave para no cometer error sistematico de posicion)
+# ----------------------------------------------------------------------------
+# El centro del volumen sensible (SensorCore) NO esta en el origen del grupo
+# del detector: esta a +9.5 mm a lo largo del eje Z LOCAL del detector.
+# Tras girar RotY = 90 deg, ese eje Z local apunta en +X, de modo que el sensor
+# queda desplazado +9.5 mm en X respecto al origen del grupo.
+#
+# ATENCION AL SIGNO (verificado con diagnostico visual): con RotY=90 el offset
+# local de +9.5 mm (eje Z del detector) se proyecta hacia -X del fantoma (frame
+# rotation de Geant4). Para dejar el sensor en la posicion lateral deseada (p.
+# ej. X=0, eje central) se SUMA el offset al TransX del grupo:
+#       TransX_grupo = X_sensor_deseado + 9.5 mm
+# asi la proyeccion a -X devuelve el sensor a X_sensor_deseado. Con esta
+# compensacion, la PROFUNDIDAD en agua se controla DIRECTAMENTE con TransZ
+# (el offset del sensor ya no afecta a Z, porque quedo volcado a X).
+#
+# ----------------------------------------------------------------------------
+# RELACION ENTRE PROFUNDIDAD EN AGUA Y TransZ (coordenadas del agua "Phantom")
+# ----------------------------------------------------------------------------
+# En el cubo de agua simple (WaterPhantomBox.txt), el agua es un cubo de
+# HLZ = 15 cm centrado en su propio origen. Como el detector es hijo del agua,
+# sus coordenadas son relativas al CENTRO del agua. La cara de ENTRADA del haz
+# (la que mira hacia la fuente, lado +Z del agua) esta en Z = +15 cm.
+# El haz viaja hacia -Z. Por tanto, la profundidad "d" bajo la superficie es:
+#       Z_sensor = +15 cm - d
+# NOTA: para el fantoma PTW T41023 la cara de entrada del agua esta en otra Z
+# (hay ventana y desplazamientos); al cambiar de fantoma ajustar Ge/WaterEntranceZ
+# y, si el agua no esta centrada en su propio origen, tambien la referencia.
+# ============================================================================
+
+# ---- Volumen madre del detector --------------------------------------------
+s:Ge/SemiflexMC001/Parent = "Phantom"
+
+# ---- Parametros EDITABLES por el usuario -----------------------------------
+
+# Profundidad del centro del sensor bajo la superficie del agua (lo que se varia
+# para muestrear la PDD). Ejemplo de referencia: 1.5 cm (cerca de d_max en 6 MV).
+d:Ge/MeasDepth = 1.5 cm
+
+# Posicion lateral deseada del CENTRO DEL SENSOR (lo que se varia para muestrear
+# el perfil transversal). En el eje central: 0 cm.
+d:Ge/MeasLateralX = 0. cm
+d:Ge/MeasLateralY = 0. cm
+
+# Cara de entrada del agua en coordenadas IEC_P (cubo simple: +15 cm).
+# CAMBIAR si se usa otro fantoma.
+d:Ge/WaterEntranceZ = 15. cm
+
+# Offset del centro del sensor a lo largo del eje local del detector.
+# Se expresa en cm para que la aritmetica de posicion use unidades homogeneas
+# (TOPAS no resuelve la unidad al restar dos dobles dimensionados de unidades
+# distintas; 9.5 mm = 0.95 cm).
+d:Ge/SemiflexSensorOffset = 0.95 cm
+
+# ---- Colocacion efectiva del grupo del detector ----------------------------
+# (No es necesario editar nada debajo de esta linea en el uso normal.)
+
+# Orientacion perpendicular al haz: eje longitudinal del detector a lo largo de X.
+# Estos parametros se definen AQUI por unica vez (la geometria del detector ya
+# NO los declara, para evitar el conflicto de "dos cadenas de include").
+d:Ge/SemiflexMC001/RotX = 0.  deg
+d:Ge/SemiflexMC001/RotY = 90. deg
+d:Ge/SemiflexMC001/RotZ = 0.  deg
+
+# Posicion lateral: compensamos el offset del sensor SUMANDOLO en X (la
+# proyeccion de RotY=90 lo lleva a -X; ver nota de signo arriba).
+# NOTA sobre unidades en TOPAS: una expresion aritmetica entre parametros
+# dimensionados DEBE llevar una unidad al final (p. ej. "... cm"), igual que en
+# Jaws.txt. Ademas los operandos deben estar en la MISMA unidad, por eso el
+# offset del sensor se definio arriba en cm (0.95 cm). Todos los parametros del
+# lado derecho se definen en ESTE mismo archivo (requisito de esta version de
+# TOPAS para archivos incluidos).
+d:Ge/SemiflexMC001/TransX = Ge/MeasLateralX + Ge/SemiflexSensorOffset cm
+d:Ge/SemiflexMC001/TransY = Ge/MeasLateralY cm
+
+# Profundidad: con el offset ya volcado a X, TransZ fija la profundidad directa.
+d:Ge/SemiflexMC001/TransZ = Ge/WaterEntranceZ - Ge/MeasDepth cm

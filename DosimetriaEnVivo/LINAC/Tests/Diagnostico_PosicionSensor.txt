@@ -1,0 +1,131 @@
+# ============================================================================
+# >>> EJECUTAR SIEMPRE DESDE LA RAIZ LINAC/ :  topas Tests/Diagnostico_PosicionSensor.txt
+#     (los includeFile usan rutas relativas a LINAC/, p. ej. Includes/...; si se
+#      ejecuta desde dentro de Tests/ no encontrara los includes.)
+# DIAGNOSTICO DE POSICION DEL SENSOR  (archivo de depuracion, no de produccion)
+# ----------------------------------------------------------------------------
+# Objetivo: averiguar DONDE queda realmente el centro del volumen sensible
+# (SemiflexMC001/SensorCore) respecto al eje del haz y a la superficie del agua,
+# para resolver el desfase reportado de ~5 cm en -X.
+#
+# Metodo: se coloca el detector EXACTAMENTE como en el CASO B del Main, y se
+# anade un MARCADOR verde opaco (esfera) en el punto que SE ESPERA sea el centro
+# del sensor en IEC_P: (X=0, Y=0, Z=+10 cm) = eje central, 5 cm de profundidad.
+# Tambien un marcador azul en el centro del fantoma (0,0,0) y uno rojo en la
+# superficie de entrada (0,0,+15). En la GUI se compara la posicion del SENSOR
+# (wireframe rojo) con el marcador verde: si coinciden, el posicionamiento es
+# correcto; si el sensor esta a -X del marcador verde, confirmamos el desfase.
+#
+# Ejecutar:  topas Diagnostico_PosicionSensor.txt
+# ============================================================================
+
+# ----- Geometria base minima -----
+s:Ge/World/Material  = "Air"
+d:Ge/World/LX        = 2. m
+d:Ge/World/LY        = 2. m
+d:Ge/World/LZ        = 2. m
+b:Ge/World/Invisible = "True"
+
+# Cadena IEC minima (solo lo necesario para colgar fantoma y detector)
+s:Ge/IEC_F/Type = "Group"
+s:Ge/IEC_F/Parent = "World"
+s:Ge/IEC_S/Type = "Group"
+s:Ge/IEC_S/Parent = "IEC_F"
+s:Ge/IEC_P/Type = "Group"
+s:Ge/IEC_P/Parent = "IEC_S"
+d:Ge/IEC_P/TransZ = -15. cm
+
+# Fantoma (cubo de agua), igual que en el Main
+includeFile = Includes/Geometries/WaterPhantomBox.txt
+
+# ----- Detector, colocado IGUAL que el CASO B del Main -----
+includeFile = Includes/Geometries/Detectors/SemiflexMC001/SemiflexMC001.txt
+s:Ge/SemiflexMC001/Parent = "Phantom"
+d:Ge/MeasDepth            = 5.0 cm
+d:Ge/MeasLateralX         = 0. cm
+d:Ge/MeasLateralY         = 0. cm
+d:Ge/WaterEntranceZ       = 15. cm
+d:Ge/SemiflexSensorOffset = 0.95 cm
+d:Ge/SemiflexMC001/RotX = 0.  deg
+d:Ge/SemiflexMC001/RotY = 90. deg
+d:Ge/SemiflexMC001/RotZ = 0.  deg
+d:Ge/SemiflexMC001/TransX = Ge/MeasLateralX + Ge/SemiflexSensorOffset cm
+d:Ge/SemiflexMC001/TransY = Ge/MeasLateralY cm
+d:Ge/SemiflexMC001/TransZ = Ge/WaterEntranceZ - Ge/MeasDepth cm
+
+# ----- MARCADORES de referencia (esferas en IEC_P) -----
+# Radio 3 mm para que sean bien visibles (el sensor es Ø~1 mm).
+# VERDE: punto objetivo del sensor = (0,0,+10) IEC_P = eje central, prof 5 cm.
+s:Ge/MarkTarget/Parent = "IEC_P"
+s:Ge/MarkTarget/Type   = "G4Orb"
+d:Ge/MarkTarget/R      = 3.0 mm
+d:Ge/MarkTarget/TransX = 0. cm
+d:Ge/MarkTarget/TransY = 0. cm
+d:Ge/MarkTarget/TransZ = 10. cm
+s:Ge/MarkTarget/Color       = "green"
+s:Ge/MarkTarget/DrawingStyle = "Solid"
+b:Ge/MarkTarget/IsParallel  = "True"
+s:Ge/MarkTarget/ParallelWorldName = "MarkWorld"
+
+# MAGENTA: origen del GRUPO del detector = (TransX=+0.95, 0, +10) IEC_P.
+# Es donde cae el ORIGEN del grupo SemiflexMC001 (no el sensor). Tras corregir
+# el signo, el grupo va a +X y el sensor (offset proyectado a -X) cae en X=0,
+# sobre el marcador VERDE.
+s:Ge/MarkGroup/Parent = "IEC_P"
+s:Ge/MarkGroup/Type   = "G4Orb"
+d:Ge/MarkGroup/R      = 3.0 mm
+d:Ge/MarkGroup/TransX = 0.95 cm
+d:Ge/MarkGroup/TransY = 0. cm
+d:Ge/MarkGroup/TransZ = 10. cm
+s:Ge/MarkGroup/Color       = "magenta"
+s:Ge/MarkGroup/DrawingStyle = "Solid"
+b:Ge/MarkGroup/IsParallel  = "True"
+s:Ge/MarkGroup/ParallelWorldName = "MarkWorld"
+
+# ROJO: superficie de entrada del agua, eje central = (0,0,+15) IEC_P.
+s:Ge/MarkSurface/Parent = "IEC_P"
+s:Ge/MarkSurface/Type   = "G4Orb"
+d:Ge/MarkSurface/R      = 3.0 mm
+d:Ge/MarkSurface/TransZ = 15. cm
+s:Ge/MarkSurface/Color       = "red"
+s:Ge/MarkSurface/DrawingStyle = "Solid"
+b:Ge/MarkSurface/IsParallel  = "True"
+s:Ge/MarkSurface/ParallelWorldName = "MarkWorld"
+
+# AZUL: centro del fantoma = (0,0,0) IEC_P.
+s:Ge/MarkCenter/Parent = "IEC_P"
+s:Ge/MarkCenter/Type   = "G4Orb"
+d:Ge/MarkCenter/R      = 3.0 mm
+s:Ge/MarkCenter/Color       = "blue"
+s:Ge/MarkCenter/DrawingStyle = "Solid"
+b:Ge/MarkCenter/IsParallel  = "True"
+s:Ge/MarkCenter/ParallelWorldName = "MarkWorld"
+
+# ----- Fuente: reutiliza el phsp del proyecto con 0 historias (solo geometria) -----
+s:Ge/IEC_B/Type = "Group"
+s:Ge/IEC_B/Parent = "IEC_P"
+includeFile = Includes/Source/PhaseSpaceSource_Individual.txt
+i:So/PhSp/PhaseSpaceMultipleUse  = 0
+i:So/PhSp/NumberOfHistoriesInRun = 0
+
+sv:Ph/Default/Modules = 1 "g4em-standard_opt4"
+
+# ----- Visualizacion -----
+i:Ts/NumberOfThreads = 1
+b:Gr/Enable = "True"
+b:Ts/UseQt  = "True"
+b:Ts/PauseBeforeQuit = "True"
+
+# Vista centrada en el detector, con ejes en IEC_P (eje del haz = eje Z).
+s:Gr/ViewA/Type          = "OpenGL"
+i:Gr/ViewA/WindowSizeX   = 1000
+i:Gr/ViewA/WindowSizeY   = 1000
+s:Gr/ViewA/CenterOn      = "SemiflexMC001/SensorCore"
+u:Gr/ViewA/Zoom          = 25.
+d:Gr/ViewA/Theta         = 90. deg
+d:Gr/ViewA/Phi           = 0. deg
+s:Gr/ViewA/Projection    = "Orthogonal"
+b:Gr/ViewA/IncludeAxes   = "True"
+d:Gr/ViewA/AxesSize      = 3. cm
+s:Gr/ViewA/AxesComponent = "IEC_P"
+sv:Gr/ViewA/VisibleWorlds = 2 "World" "MarkWorld"

@@ -1,0 +1,107 @@
+# ============================================================================
+# Item 1 - Cuerpo (ABS negro).  Plano: 3, 6 (sólidos B1-B6).
+# Cuerpo de revolución: Ø6.90 cilindro 29.20 + cono Ø6.90 -> Ø4.50 en 10.00.
+# Coordenadas locales del detector: Z = 0 cara del cuerpo, +Z hacia el cap.
+#
+#   B1  TsCylinder  r 0..3.450            Z -29.200 .. 0.000   (cilindro)
+#   B2  TsG4Cons    r 2.250(bot)->3.450   Z -39.200 .. -29.200 (cono tip)
+#   B3  bore        r 2.200               Z -29.200 .. 0.000   (aire -> AirBore)
+#   B4  fibre hole  r 1.190               Z -39.200 .. -29.200 (aire -> AirCone)
+#   B5  needle hole Ø1.26 radial (-X) a Z -4.00
+#   B6  needle hole Ø1.26 radial (+X) a Z -28.00
+#
+# El bore (B3) y el fibre-hole (B4) se modelan como cavidades de AIRE hijas de
+# los sólidos ABS; en ellas se alojan la resina, el jacket y las fibras.
+# ============================================================================
+
+# ------- B1: cilindro principal Ø6.90, Z -29.200 .. 0.000 (HL = 14.60) -------
+s:Ge/SemiflexMC001/BodyCyl/Parent        = "SemiflexMC001"
+s:Ge/SemiflexMC001/BodyCyl/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/BodyCyl/Material      = "ABS"
+d:Ge/SemiflexMC001/BodyCyl/RMin          = 0. mm
+d:Ge/SemiflexMC001/BodyCyl/RMax          = 3.45 mm
+d:Ge/SemiflexMC001/BodyCyl/HL            = 14.60 mm
+d:Ge/SemiflexMC001/BodyCyl/TransZ        = -14.60 mm
+s:Ge/SemiflexMC001/BodyCyl/Color         = "TransparentDarkGrey"
+s:Ge/SemiflexMC001/BodyCyl/DrawingStyle  = "Solid"
+
+# ------- B2: cono tip Ø6.90 -> Ø4.50, Z -39.200 .. -29.200 (HL = 5.00) -------
+# G4Cons: extremo "1" = -Z (tip, r 2.25), "2" = +Z (unión cilindro, r 3.45).
+s:Ge/SemiflexMC001/BodyCone/Parent       = "SemiflexMC001"
+s:Ge/SemiflexMC001/BodyCone/Type         = "G4Cons"
+s:Ge/SemiflexMC001/BodyCone/Material     = "ABS"
+d:Ge/SemiflexMC001/BodyCone/RMin1        = 0. mm
+d:Ge/SemiflexMC001/BodyCone/RMax1        = 2.25 mm
+d:Ge/SemiflexMC001/BodyCone/RMin2        = 0. mm
+d:Ge/SemiflexMC001/BodyCone/RMax2        = 3.45 mm
+d:Ge/SemiflexMC001/BodyCone/HL           = 5.00 mm
+d:Ge/SemiflexMC001/BodyCone/SPhi         = 0. deg
+d:Ge/SemiflexMC001/BodyCone/DPhi         = 360. deg
+d:Ge/SemiflexMC001/BodyCone/TransZ       = -34.20 mm
+s:Ge/SemiflexMC001/BodyCone/Color        = "TransparentDarkGrey"
+s:Ge/SemiflexMC001/BodyCone/DrawingStyle = "Solid"
+
+# ------- B3: AirBore - cavidad de aire del bore Ø4.40, Z -29.200 .. 0.000 ----
+# Hijo de BodyCyl (centro Z -14.60). Centro AirBore Z -14.60 -> rel 0.00.
+# Es el PADRE de la resina R1 y del tramo del jacket/fibras en el bore.
+s:Ge/SemiflexMC001/AirBore/Parent        = "SemiflexMC001/BodyCyl"
+s:Ge/SemiflexMC001/AirBore/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/AirBore/Material      = "DryAir"
+d:Ge/SemiflexMC001/AirBore/RMin          = 0. mm
+d:Ge/SemiflexMC001/AirBore/RMax          = 2.20 mm
+d:Ge/SemiflexMC001/AirBore/HL            = 14.60 mm
+d:Ge/SemiflexMC001/AirBore/TransZ        = 0. mm
+s:Ge/SemiflexMC001/AirBore/Color         = "lightblue"
+s:Ge/SemiflexMC001/AirBore/DrawingStyle  = "Wireframe"
+
+# ------- B4: AirConeHole - agujero de fibra Ø2.38, Z -39.200 .. -29.200 ------
+# Hijo de BodyCone (centro Z -34.20). Centro Z -34.20 -> rel 0.00.
+# Es el PADRE de la resina R2 y del tramo del jacket/fibras en el cono.
+s:Ge/SemiflexMC001/AirConeHole/Parent        = "SemiflexMC001/BodyCone"
+s:Ge/SemiflexMC001/AirConeHole/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/AirConeHole/Material      = "DryAir"
+d:Ge/SemiflexMC001/AirConeHole/RMin          = 0. mm
+d:Ge/SemiflexMC001/AirConeHole/RMax          = 1.19 mm
+d:Ge/SemiflexMC001/AirConeHole/HL            = 5.00 mm
+d:Ge/SemiflexMC001/AirConeHole/TransZ        = 0. mm
+s:Ge/SemiflexMC001/AirConeHole/Color         = "lightblue"
+s:Ge/SemiflexMC001/AirConeHole/DrawingStyle  = "Wireframe"
+
+# ------- B5/B6: agujeros de aguja Ø1.26 radiales -----------------------------
+# La hoja 3 define dos agujeros de aguja Ø1.26 (r 0.63) radiales, a través de
+# la pared ABS del cilindro (agujeros de inyección de la resina de relleno):
+#   B5: hacia -X a Z = -4.00 ;  B6: hacia +X a Z = -28.00.
+# Se modelan como cilindros de AIRE con eje radial (RotY = 90 deg), hijos de
+# BodyCyl y alojados en el espesor de la pared r 2.20 .. ~3.38. El extremo
+# interior (cara plana) es tangente a la cavidad AirBore (r 2.20); el extremo
+# exterior se retrae a x = 3.38 para que las ARISTAS del cilindro recto (radio
+# 0.63) no sobresalgan de la superficie CURVA del BodyCyl (r 3.45): la arista
+# más externa queda a sqrt(3.38^2 + 0.63^2) = 3.438 < 3.45 mm. Longitud radial
+# 1.18 mm (HL 0.59); centro radial |x| = (2.20+3.38)/2 = 2.79 mm.
+# Hijos de BodyCyl (centro Z -14.60): a Z -4.00 -> rel 10.60; Z -28.00 -> -13.40.
+
+# B5: agujero de aguja hacia -X, Z = -4.00
+s:Ge/SemiflexMC001/BodyNeedleB5/Parent        = "SemiflexMC001/BodyCyl"
+s:Ge/SemiflexMC001/BodyNeedleB5/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/BodyNeedleB5/Material      = "DryAir"
+d:Ge/SemiflexMC001/BodyNeedleB5/RMin          = 0. mm
+d:Ge/SemiflexMC001/BodyNeedleB5/RMax          = 0.63 mm
+d:Ge/SemiflexMC001/BodyNeedleB5/HL            = 0.59 mm
+d:Ge/SemiflexMC001/BodyNeedleB5/RotY          = 90. deg
+d:Ge/SemiflexMC001/BodyNeedleB5/TransX        = -2.79 mm
+d:Ge/SemiflexMC001/BodyNeedleB5/TransZ        = 10.60 mm
+s:Ge/SemiflexMC001/BodyNeedleB5/Color         = "lightblue"
+s:Ge/SemiflexMC001/BodyNeedleB5/DrawingStyle  = "Solid"
+
+# B6: agujero de aguja hacia +X, Z = -28.00
+s:Ge/SemiflexMC001/BodyNeedleB6/Parent        = "SemiflexMC001/BodyCyl"
+s:Ge/SemiflexMC001/BodyNeedleB6/Type          = "TsCylinder"
+s:Ge/SemiflexMC001/BodyNeedleB6/Material      = "DryAir"
+d:Ge/SemiflexMC001/BodyNeedleB6/RMin          = 0. mm
+d:Ge/SemiflexMC001/BodyNeedleB6/RMax          = 0.63 mm
+d:Ge/SemiflexMC001/BodyNeedleB6/HL            = 0.59 mm
+d:Ge/SemiflexMC001/BodyNeedleB6/RotY          = 90. deg
+d:Ge/SemiflexMC001/BodyNeedleB6/TransX        = 2.79 mm
+d:Ge/SemiflexMC001/BodyNeedleB6/TransZ        = -13.40 mm
+s:Ge/SemiflexMC001/BodyNeedleB6/Color         = "lightblue"
+s:Ge/SemiflexMC001/BodyNeedleB6/DrawingStyle  = "Solid"

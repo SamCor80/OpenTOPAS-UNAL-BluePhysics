@@ -1,0 +1,90 @@
+# ============================================================================
+# Definición de los materiales del BP Modelo Semiflex - MC001.
+# Fuente: BP-SF-MC-001_Semiflex_probe_MC.pdf (hoja 2 "parts and materials").
+# Todas las densidades y fracciones másicas son NOMINALES (modelo MC).
+# Los valores marcados TBD en la hoja 2 se aproximan con el material
+# equivalente indicado en las notas del plano.
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+# Elementos usados por los materiales de esta sonda.
+# ----------------------------------------------------------------------------
+sv:Ma/Elements = 5 "Carbon" "Hydrogen" "Nitrogen" "Oxygen" "Argon"
+
+# ----------------------------------------------------------------------------
+# Item 1 y 2 - ABS negro (cuerpo y cap)
+# ABS = (C8H8)x (C4H6)y (C3H3N)z, mezcla representativa
+# 25% acrilonitrilo, 20% butadieno, 55% estireno (en masa).
+# Composición calculada de la estequiometría; pigmento negro despreciado.
+# ----------------------------------------------------------------------------
+sv:Ma/ABS/Components = 3 "Carbon" "Hydrogen" "Nitrogen"
+uv:Ma/ABS/Fractions = 3 0.8548 0.0792 0.0660
+d:Ma/ABS/Density = 1.04 g/cm3	# Valor de referencia
+s:Ma/ABS/DefaultColor = "grey"
+
+# ----------------------------------------------------------------------------
+# Item 3 - Coupler (BMF TOUGH photopolymer)
+# Densidad 1.09 g/cm3 (BMF SDS). Composición no publicada (TBD en la hoja 2);
+# se aproxima como un acrílico/epoxi tipo PMMA hasta disponer de la SDS.
+# ----------------------------------------------------------------------------
+sv:Ma/BMF_TOUGH/Components = 3 "Carbon" "Hydrogen" "Oxygen"
+uv:Ma/BMF_TOUGH/Fractions = 3 0.599848 0.080538 0.319614
+d:Ma/BMF_TOUGH/Density = 1.09 g/cm3
+s:Ma/BMF_TOUGH/DefaultColor = "yellow"
+
+# ----------------------------------------------------------------------------
+# Item 4a - Núcleo del sensor, BCF-10 (Saint-Gobain)
+# Aprox. G4_POLYSTYRENE. Densidad 1.05 g/cm3. Fibra centelladora. 
+# Poliestireno + fluors.
+# ----------------------------------------------------------------------------
+sv:Ma/BCF10_Core/Components = 2 "Carbon" "Hydrogen"
+uv:Ma/BCF10_Core/Fractions = 2 0.9230 0.0770
+d:Ma/BCF10_Core/Density = 1.05 g/cm3
+s:Ma/BCF10_Core/DefaultColor = "red"
+
+# ----------------------------------------------------------------------------
+# Item 4b - Recubrimiento del sensor (cladding) PMMA (acrílico) = C5H8O2
+# Aprox. G4_PLEXIGLASS. Densidad 1.2 g/cm3. Espesor 0.03 mm.
+# ----------------------------------------------------------------------------
+sv:Ma/PMMA_Clad/Components = 3 "Carbon" "Hydrogen" "Oxygen"
+uv:Ma/PMMA_Clad/Fractions = 3 0.599848 0.080538 0.319614
+d:Ma/PMMA_Clad/Density = 1.20 g/cm3
+s:Ma/PMMA_Clad/DefaultColor = "aqua"
+
+# ----------------------------------------------------------------------------
+# Item 5 - Jacket, polietileno (C2H4)n. Aprox. G4_POLYETHYLENE
+# Densidad 0.94 g/cm3.
+# ----------------------------------------------------------------------------
+sv:Ma/Polyethylene/Components = 2 "Carbon" "Hydrogen"
+uv:Ma/Polyethylene/Fractions = 2 0.8563 0.1437
+d:Ma/Polyethylene/Density = 0.94 g/cm3
+s:Ma/Polyethylene/DefaultColor = "blue"
+
+# ----------------------------------------------------------------------------
+# Item 6 y 7 - Fibras ópticas (ESKA POF, núcleo PMMA)
+# Composición no publicada. Modeladas como PMMA. Densidad 1.19 g/cm3.
+# ----------------------------------------------------------------------------
+sv:Ma/OpticalFibre/Components = 3 "Carbon" "Hydrogen" "Oxygen"
+uv:Ma/OpticalFibre/Fractions = 3 0.599848 0.080538 0.319614
+d:Ma/OpticalFibre/Density = 1.19 g/cm3
+s:Ma/OpticalFibre/DefaultColor = "white"
+
+# ----------------------------------------------------------------------------
+# Item 8 - Resina de relleno (Smooth-Cast 321 + UVO)
+# Poliuretano de dos componentes. Densidad 1.05 g/cm3.
+# Composición no publicada (TBD en la hoja 2); se aproxima como poliuretano
+# genérico tipo (C25H42N2O6)n (fracciones másicas aproximadas).
+# ----------------------------------------------------------------------------
+sv:Ma/FillingResin/Components = 4 "Carbon" "Hydrogen" "Nitrogen" "Oxygen"
+uv:Ma/FillingResin/Fractions = 4 0.6383 0.0900 0.0595 0.2122
+d:Ma/FillingResin/Density = 1.05 g/cm3
+s:Ma/FillingResin/DefaultColor = "green"
+
+# ----------------------------------------------------------------------------
+# Item 9 - Aire seco (NIST "Air, dry near sea level", Geant4: G4_AIR)
+# Densidad 1.20479E-03 g/cm3.
+# ----------------------------------------------------------------------------
+sv:Ma/DryAir/Components = 4 "Carbon" "Nitrogen" "Oxygen" "Argon"
+uv:Ma/DryAir/Fractions = 4 0.000124 0.755268 0.231781 0.012827
+d:Ma/DryAir/Density = 1.20479e-3 g/cm3
+s:Ma/DryAir/DefaultColor = "lightblue"

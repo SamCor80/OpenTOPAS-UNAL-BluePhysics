@@ -1,0 +1,13 @@
+item,part,main_dimensions_mm,material,composition_mass_fractions,density_g_cm3,sheet
+1,Body,Ø6.90 × 39.20 (cyl. + cone),"ABS, black","C 0.8548, H 0.0792, N 0.0660 *",1.04 *,3
+2,Cap,"Ø6.90 × 13.85, SR3.45 dome","ABS, black","C 0.8548, H 0.0792, N 0.0660 *",1.04 *,5
+3,Coupler,"Ø4.40 × 13.00, collar Ø5.18",BMF TOUGH photopolymer,TBD (in BMF SDS) **,1.09 **,4
+4a,"Sensor core, BCF-10",Ø0.94 × 1.00,Polystyrene + fluors,"C 0.9230, H 0.0770 ***",1.05 ***,1
+4b,Sensor cladding,"Ø1.00 × 1.00, wall 0.03",PMMA (acrylic),"C 0.5998, H 0.0805, O 0.3196 ***",1.2 ***,1
+5,Jacket,"Ø2.20, ends 5.00 below coupler",Polyethylene (IFO),"C 0.8563, H 0.1437 †",0.94 †,1
+6,"Optical fibre, central","Ø0.25, channel to sensor",ESKA POF: PMMA core,"C 0.5998, H 0.0805, O 0.3196 †",1.19 †,"1, 4"
+7,"Optical fibre, lateral","Ø0.25, Cherenkov channel",ESKA POF: PMMA core,"C 0.5998, H 0.0805, O 0.3196 †",1.19 †,"1, 4"
+8,Filling resin,body interior around jacket,Smooth-Cast 321 + UVO,TBD (polyurethane) ‡,1.05 ‡,"1, 6"
+9,Air (other voids),—,Dry air (G4_AIR),"N 0.7553, O 0.2318, Ar 0.0128, C 0.0001",0.001205,—
+10,Sealant,cap–body gap 0.15,Black silicone,TBD,TBD,1
+11,Adhesive,"collar, small amount",TBD,TBD,TBD,—

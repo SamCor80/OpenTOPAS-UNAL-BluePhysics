@@ -1,0 +1,29 @@
+# ============================================================================
+# PhaseSpaceSource_OneByEnv.txt  -  UNA sola fuente phsp, para el PROTOCOLO POR
+# LOTES (ejecutar_casoB_porLotes.sh). Define una fuente individual cuyos valores
+# variables (que phsp, cuantas historias) los fija el Main de lote generado por
+# el script, ANTES de incluir este archivo, en los parametros:
+#     s:So/PhSp/PhaseSpaceFileName      (ruta del phsp sin extension)
+#     i:So/PhSp/NumberOfHistoriesInRun  (historias de este lote)
+# La SEMILLA (Ts/Seed) y el prefijo de salida (Sc/SemiflexPrefix) tambien los
+# fija el Main de lote. Ver por que se divide por fuente en:
+#     Tests/vrcal/README_calibracion.md  y  README.md (seccion RAM/WSL).
+# ----------------------------------------------------------------------------
+# MOTIVO: correr las 6 fuentes a la vez en un solo proceso acumula memoria
+# (~76 MB por millon de historias POR FUENTE) y agota la RAM de la VM de WSL.
+# Corriendo UNA fuente por proceso, cada corrida arranca limpia y libera toda la
+# RAM al terminar. Ver el protocolo por lotes en el README.
+# ============================================================================
+s:Ge/PhSpComponent/Type   = "Group"
+s:Ge/PhSpComponent/Parent = "IEC_B"
+d:Ge/PhSpComponent/TransX = 0. cm
+d:Ge/PhSpComponent/TransY = 0. cm
+dc:Ge/PhSpComponent/TransZ = 100. cm
+d:Ge/PhSpComponent/RotX   = 180. deg
+
+s:So/PhSp/Type                                   = "PhaseSpace"
+s:So/PhSp/Component                              = "PhSpComponent"
+b:So/PhSp/PhaseSpacePreCheck                     = "False"
+i:So/PhSp/PhaseSpaceMultipleUse                  = 0
+b:So/PhSp/LimitedAssumeEveryParticleIsNewHistory = "True"
+# PhaseSpaceFileName y NumberOfHistoriesInRun los define el Main de lote.

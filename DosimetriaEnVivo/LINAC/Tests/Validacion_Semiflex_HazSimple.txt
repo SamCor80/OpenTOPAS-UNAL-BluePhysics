@@ -1,0 +1,128 @@
+# ============================================================================
+# >>> EJECUTAR SIEMPRE DESDE LA RAIZ LINAC/ :  topas Tests/Validacion_Semiflex_HazSimple.txt
+#     (includeFile relativos a LINAC/; no ejecutar desde dentro de Tests/.)
+# VALIDACION DE LA TUBERIA DE FASE 1 CON UN HAZ SIMPLE (sin espacio de fase)
+# ----------------------------------------------------------------------------
+# Los archivos de espacio de fase (PhaseSpaces/) NO estan presentes en esta
+# maquina, de modo que este archivo usa un haz analitico simple de fotones de
+# 6 MeV para poder COMPROBAR, sin depender de datos externos:
+#   * que el detector se construye y se posiciona sin solapes,
+#   * que el scorer queda correctamente unido al volumen sensible (SensorCore),
+#   * que se genera el CSV de salida con dosis NO nula.
+#
+# NO es una medida dosimetrica valida (el espectro/geometria del haz no es el
+# del LINAC); es solo una PRUEBA DE INTEGRACION de la Fase 1.
+#
+# Ejecutar (desde LINAC/):
+#       topas Validacion_Semiflex_HazSimple.txt
+# ============================================================================
+
+# -------- Geometrias --------
+includeFile = Includes/Geometries/WaterPhantomBox.txt
+includeFile = Includes/Geometries/Detectors/SemiflexMC001/SemiflexMC001.txt
+
+# -------- POSICIONAMIENTO DEL DETECTOR (perpendicular al haz) --------
+# Se fija AQUI, en el archivo TOP-LEVEL. En esta version de TOPAS, las
+# transformaciones de un componente definido en una cadena de include solo
+# pueden modificarse desde el archivo top-level (no desde otro include hermano).
+# Includes/Config/DetectorPlacement.txt se conserva como PLANTILLA de este bloque.
+#
+# IMPORTANTE: el detector se coloca como HIJO del agua (Parent = "Phantom"), no
+# de IEC_P. Asi Geant4 lo aloja DENTRO del agua (el agua es su volumen madre y
+# el detector desplaza correctamente el agua que ocupa). Si fuera hijo de IEC_P
+# se solaparia con la caja de agua (ambos serian hermanos) y TOPAS abortaria.
+# Como el cubo de agua esta centrado en el origen de IEC_P (TransZ=0), las
+# coordenadas calculadas abajo siguen siendo validas relativas al centro del agua.
+s:Ge/SemiflexMC001/Parent = "Phantom"
+d:Ge/MeasDepth            = 1.5 cm   # profundidad del centro del sensor en agua
+d:Ge/MeasLateralX         = 0. cm    # posicion lateral del sensor (perfil)
+d:Ge/MeasLateralY         = 0. cm
+d:Ge/WaterEntranceZ       = 15. cm   # cara de entrada del agua en IEC_P (cubo)
+d:Ge/SemiflexSensorOffset = 0.95 cm  # offset del sensor (+9.5 mm en su eje local)
+d:Ge/SemiflexMC001/RotX = 0.  deg
+d:Ge/SemiflexMC001/RotY = 90. deg
+d:Ge/SemiflexMC001/RotZ = 0.  deg
+d:Ge/SemiflexMC001/TransX = Ge/MeasLateralX - Ge/SemiflexSensorOffset cm
+d:Ge/SemiflexMC001/TransY = Ge/MeasLateralY cm
+d:Ge/SemiflexMC001/TransZ = Ge/WaterEntranceZ - Ge/MeasDepth cm
+
+# Comprobacion de solapes en la construccion geometrica.
+b:Ge/CheckForOverlaps           = "True"
+b:Ge/CheckForUnusedComponents   = "False"
+i:Ge/CheckForOverlapsResolution = 1000
+
+# -------- Fuente simple de fotones (reemplaza al espacio de fase) --------
+# Componente de posicionamiento del haz, sobre IEC_B, apuntando hacia -Z paciente.
+s:Ge/SimpleBeamComp/Type   = "Group"
+s:Ge/SimpleBeamComp/Parent = "IEC_B"
+d:Ge/SimpleBeamComp/TransX = 0. cm
+d:Ge/SimpleBeamComp/TransY = 0. cm
+d:Ge/SimpleBeamComp/TransZ = 100. cm
+d:Ge/SimpleBeamComp/RotX   = 180. deg
+
+s:So/Simple/Type                     = "Beam"
+s:So/Simple/Component                = "SimpleBeamComp"
+s:So/Simple/BeamParticle             = "gamma"
+d:So/Simple/BeamEnergy               = 6. MeV
+s:So/Simple/BeamPositionDistribution = "Flat"
+s:So/Simple/BeamPositionCutoffShape  = "Rectangle"
+d:So/Simple/BeamPositionCutoffX      = 5. cm
+d:So/Simple/BeamPositionCutoffY      = 5. cm
+d:So/Simple/BeamPositionSpreadX      = 0. cm
+d:So/Simple/BeamPositionSpreadY      = 0. cm
+s:So/Simple/BeamAngularDistribution  = "None"
+i:So/Simple/NumberOfHistoriesInRun   = 2000000
+
+# -------- Scoring (Fase 1) --------
+# El scorer define su propio prefijo de salida internamente (ver el archivo),
+# porque esta version de TOPAS no permite que un include lea un parametro del
+# padre. La salida sera Results/Semiflex_SemiflexDose.csv (y ...DoseToWater.csv).
+includeFile = Includes/Scoring/Scorer_SemiflexMC001.txt
+
+# -------- Fisica --------
+sv:Ph/Default/Modules = 1 "g4em-standard_opt4"
+
+# -------- Control --------
+i:Ts/Seed            = 1
+i:Ts/NumberOfThreads = 0
+b:Ts/ShowCPUTime     = "True"
+b:Gr/Enable          = "False"
+b:Ts/UseQt           = "False"
+
+# -------- World --------
+s:Ge/World/Material  = "Air"
+d:Ge/World/LX        = 2. m
+d:Ge/World/LY        = 2. m
+d:Ge/World/LZ        = 2. m
+b:Ge/World/Invisible = "True"
+
+# -------- Sistemas de coordenadas IEC (minimo necesario) --------
+s:Ge/IEC_F/Type = "Group"
+s:Ge/IEC_F/Parent = "World"
+d:Ge/IEC_F/TransX = 0. cm
+d:Ge/IEC_F/TransY = 0. cm
+d:Ge/IEC_F/TransZ = 0. cm
+
+s:Ge/IEC_G/Type = "Group"
+s:Ge/IEC_G/Parent = "IEC_F"
+d:Ge/IEC_G/TransX = 0. cm
+d:Ge/IEC_G/TransY = 0. cm
+d:Ge/IEC_G/TransZ = 0. cm
+
+s:Ge/IEC_B/Type = "Group"
+s:Ge/IEC_B/Parent = "IEC_G"
+d:Ge/IEC_B/TransX = 0. cm
+d:Ge/IEC_B/TransY = 0. cm
+d:Ge/IEC_B/TransZ = 0. cm
+
+s:Ge/IEC_S/Type = "Group"
+s:Ge/IEC_S/Parent = "IEC_F"
+d:Ge/IEC_S/TransX = 0. cm
+d:Ge/IEC_S/TransY = 0. cm
+d:Ge/IEC_S/TransZ = 0. cm
+
+s:Ge/IEC_P/Type = "Group"
+s:Ge/IEC_P/Parent = "IEC_S"
+d:Ge/IEC_P/TransX = 0. cm
+d:Ge/IEC_P/TransY = 0. cm
+d:Ge/IEC_P/TransZ = -15. cm

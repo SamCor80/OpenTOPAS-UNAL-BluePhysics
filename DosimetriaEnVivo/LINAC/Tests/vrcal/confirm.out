@@ -1,0 +1,27 @@
+============================================================
+ CALIBRACION VR DEL SENSOR  -  6000000 historias por prueba
+============================================================
+
+>>> Probando s80_R3  (split 80 80, ROI R=3.0 cm)
+Tests/calibrar_VR_sensor.sh: line 50:  7377 Killed                  systemd-run --user --scope --expand-environment=no --unit="vrcal_${TAG}_$$" -p MemoryMax=6G -p MemorySwapMax=0 "$TOPAS_BIN" "$MAIN" > "$LOG" 2>&1
+    RAM pico de TOPAS: 6126 MB
+    [ERROR leyendo Tests/vrcal/s80_R3_SemiflexDose.csv: list index out of range]
+
+>>> Probando s80_R0.8  (split 80 80, ROI R=0.8 cm)
+    RAM pico de TOPAS: 619 MB
+    count=22  sum=5.4406e-07 Gy  error=24.30%  t=368.0s  FOM=0.04602
+
+>>> Probando s120_R3  (split 120 120, ROI R=3.0 cm)
+Tests/calibrar_VR_sensor.sh: line 50: 10887 Killed                  systemd-run --user --scope --expand-environment=no --unit="vrcal_${TAG}_$$" -p MemoryMax=6G -p MemorySwapMax=0 "$TOPAS_BIN" "$MAIN" > "$LOG" 2>&1
+    RAM pico de TOPAS: 6178 MB
+    [ERROR leyendo Tests/vrcal/s120_R3_SemiflexDose.csv: list index out of range]
+
+============================================================
+ RESUMEN (ordenado por FOM, mayor = mas eficiente):
+============================================================
+etiqueta  split  roi_cm  count_in_bin  sum_Gy        error_pct  tiempo_s  FOM
+s80_R0.8  80     0.8     22            5.440569e-07  24.300     368.0     0.0460204
+s80_R3    80     3.0     ERROR                                  791       
+s120_R3   120    3.0     ERROR                                  565       
+
+CSV completo: Tests/vrcal/resultados_calibracion.csv

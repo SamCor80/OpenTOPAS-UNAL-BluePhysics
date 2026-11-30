@@ -1,0 +1,34 @@
+# ============================================================================
+# VISTA DE VISUALIZACION - CASO A (fantoma voxelizado: PDD + perfiles + mapa)
+# ----------------------------------------------------------------------------
+# Vista GENERAL del fantoma con los EJES NATIVOS de TOPAS anclados en el PLANO
+# DE LOS PERFILES laterales (PerfilX). Asi el origen de los ejes marca la
+# PROFUNDIDAD a la que se toman los perfiles transversales, y las ramas +X / +Y
+# coinciden con las direcciones de barrido de PerfilX y PerfilY.
+#
+# CONVENCION DE DIRECCIONES (IEC 61217, sistema del PACIENTE / IEC_P):
+#   +Z hacia la SUPERFICIE del agua y la FUENTE (arriba); el haz viaja en -Z y
+#      la profundidad crece bajando. +X, +Y = direcciones de los perfiles.
+#
+# Como los scorers de A son GRANDES (PDD ~31 cm en Z; perfiles 20 cm en X/Y) y
+# viven en mundos paralelos, se hacen visibles esos mundos y se usa una vista
+# amplia. AxesSize = 10 cm da escala sin saturar.
+#
+# NOTA: la profundidad de los perfiles la fija el scorer (Scorer_TransversalProfiles:
+# TransZ=10 cm -> profundidad 5 cm; si se incluye PhaseSpaceScoring.txt pasa a
+# 13.6 cm -> ~1.4 cm). Los ejes quedan centrados en PerfilX, sea cual sea.
+# ============================================================================
+
+s:Gr/ViewA/Type            = "OpenGL"
+i:Gr/ViewA/WindowSizeX     = 1000
+i:Gr/ViewA/WindowSizeY     = 1000
+s:Gr/ViewA/CenterOn        = "PerfilX"
+u:Gr/ViewA/Zoom            = 1.0
+d:Gr/ViewA/Theta           = 75. deg
+d:Gr/ViewA/Phi             = 20. deg
+s:Gr/ViewA/Projection      = "Orthogonal"
+b:Gr/ViewA/IncludeAxes     = "True"      # EJES NATIVOS de TOPAS (automaticos, etiquetados)
+d:Gr/ViewA/AxesSize        = 10. cm      # escala del fantoma; +X/+Y = direcciones de perfil
+s:Gr/ViewA/AxesComponent   = "PerfilX"   # anclados en el PLANO de los perfiles
+sv:Gr/ViewA/VisibleWorlds  = 5 "World" "ScoringWorld_PDD" "ScoringWorld_PerfilX" "ScoringWorld_PerfilY" "ScoringWorld_Mapa"
+b:Gr/ViewA/HiddenLineRemovalForTrajectories = "True"

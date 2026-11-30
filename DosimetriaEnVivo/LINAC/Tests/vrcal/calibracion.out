@@ -1,0 +1,30 @@
+============================================================
+ CALIBRACION VR DEL SENSOR  -  1000000 historias por prueba
+============================================================
+
+>>> Probando s20_R3  (split 20 20, ROI R=3.0 cm)
+    count=3  sum=1.2719e-07 Gy  error=59.28%  t=60.0s  FOM=0.04743
+
+>>> Probando s20_R1.5  (split 20 20, ROI R=1.5 cm)
+    count=2  sum=9.5827e-08 Gy  error=71.55%  t=56.0s  FOM=0.03488
+
+>>> Probando s40_R1.5  (split 40 40, ROI R=1.5 cm)
+    count=3  sum=1.0682e-07 Gy  error=64.65%  t=58.0s  FOM=0.04125
+
+>>> Probando s40_R0.8  (split 40 40, ROI R=0.8 cm)
+    count=3  sum=1.0682e-07 Gy  error=64.65%  t=59.0s  FOM=0.04055
+
+>>> Probando s80_R0.8  (split 80 80, ROI R=0.8 cm)
+    count=7  sum=2.1208e-07 Gy  error=43.13%  t=61.0s  FOM=0.08814
+
+============================================================
+ RESUMEN (ordenado por FOM, mayor = mas eficiente):
+============================================================
+etiqueta  split  roi_cm  count_in_bin  sum_Gy        error_pct  tiempo_s  FOM
+s80_R0.8  80     0.8     7             2.120816e-07  43.128     61.0      0.0881374
+s20_R3    20     3.0     3             1.271884e-07  59.281     60.0      0.0474261
+s40_R1.5  40     1.5     3             1.068247e-07  64.653     58.0      0.0412475
+s40_R0.8  40     0.8     3             1.068247e-07  64.653     59.0      0.0405484
+s20_R1.5  20     1.5     2             9.582668e-08  71.553     56.0      0.0348786
+
+CSV completo: Tests/vrcal/resultados_calibracion.csv

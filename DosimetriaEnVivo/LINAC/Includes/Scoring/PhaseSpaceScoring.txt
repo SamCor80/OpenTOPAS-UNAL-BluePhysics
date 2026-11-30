@@ -3,7 +3,9 @@
 # Se considera de forma predeterminada el sistema de coordenadas descrito en la IEC 61217-2011 (IEC_P)
 
 
-s:Ge/OutputDir = "Results/PhSp_"
+# NOTA: Ge/OutputDir ahora se define en Main.txt para que esté disponible
+# aunque este archivo no se incluya. Se conserva aquí comentado como referencia.
+#s:Ge/OutputDir = "Results/PhSp_"
 
 # Perfiles Transversales:
 

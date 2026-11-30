@@ -1,0 +1,70 @@
+# ============================================================================
+# Detector BP Semiflex - MC001 (BluePhysics, drawing BP-SF-MC-001)
+# Modelo construido con sólidos analíticos (sin CAD/STL) a partir de la
+# descomposición Geant4/TOPAS del plano (6).
+
+# SISTEMA DE COORDENADAS LOCAL (1): 
+#   - Origen sobre el eje de la sonda, Z = 0 en la cara superior del cuerpo.
+#   - +Z hacia la punta del cap.
+#   - +X = lado Cherenkov (canal lateral del coupler, marca 0 grados del cap).
+# ============================================================================
+
+# Materiales:
+includeFile = Includes/Geometries/Detectors/SemiflexMC001/Materials_Detector.txt
+
+# ----------------------------------------------------------------------------
+# Grupo contenedor del detector.
+# Sistema de coordenadas del detector (por defecto IEC_P).
+# ----------------------------------------------------------------------------
+s:Ge/SemiflexMC001/Type   = "Group"
+s:Ge/SemiflexMC001/Parent = "IEC_P"
+# ----------------------------------------------------------------------------
+# NOTA: las transformaciones (TransX/Y/Z, RotX/Y/Z) del grupo NO se declaran
+# aqui a proposito. Se definen en UN SOLO lugar:
+#       Includes/Config/DetectorPlacement.txt
+# Esto evita el error de TOPAS "parameter set in two different parameter chains"
+# (un parametro no puede fijarse en dos cadenas de include distintas).
+# Si se incluye el detector SIN DetectorPlacement.txt (p. ej. en el test de
+# geometria), TOPAS usa sus valores por defecto (0) para un Group, dejando el
+# detector en el origen de IEC_P, que es el comportamiento deseado para el test.
+# ----------------------------------------------------------------------------
+
+# ----------------------------------------------------------------------------
+# Esquema de colores para visualización tipo "corte" (como la hoja 7 del plano).
+# Sintaxis RGBA de TOPAS: iv:Gr/Color/<nombre> = 4 R G B alpha  (0..255).
+# alpha < 255 -> semitransparente; cuanto menor, más se ve el interior.
+#
+# Capas exteriores e intermedias semitransparentes para revelar el interior:
+#   TransparentDarkGrey  -> Cuerpo ABS (item 1), gris oscuro  (leyenda h.7)
+#   TransparentLightGrey -> Cap ABS   (item 2), gris claro    (leyenda h.7)
+#   TransparentYellow    -> Coupler BMF (item 3), amarillo mostaza
+#   TransparentGreen     -> Resina de relleno (item 8), verde
+# Componentes internas OPACAS para que resalten dentro de las anteriores:
+#   Sensor BCF-10 (item 4, rojo/aqua), Jacket (item 5, azul),
+#   Fibras 6/7 (beige/white) -> se dejan en "Solid" con color pleno.
+# ----------------------------------------------------------------------------
+iv:Gr/Color/TransparentDarkGrey  = 4  90  90  90  45
+iv:Gr/Color/TransparentLightGrey = 4 170 170 180  45
+iv:Gr/Color/TransparentYellow    = 4 200 190  90 110
+iv:Gr/Color/TransparentGreen     = 4 110 200 110 110
+
+# Beige claro OPACO para las fibras ópticas (items 6 y 7), como en la hoja 7.
+iv:Gr/Color/FibreBeige           = 4 235 230 200 255
+
+# ----------------------------------------------------------------------------
+# Partes del detector (7).
+# ----------------------------------------------------------------------------
+# Item 1 - Cuerpo (ABS)
+includeFile = Includes/Geometries/Detectors/SemiflexMC001/Body.txt
+# Item 2 - Cap (ABS)
+includeFile = Includes/Geometries/Detectors/SemiflexMC001/Cap.txt
+# Item 3 - Coupler (BMF TOUGH)
+includeFile = Includes/Geometries/Detectors/SemiflexMC001/Coupler.txt
+# Item 4 - Sensor BCF-10 (núcleo + cladding)
+includeFile = Includes/Geometries/Detectors/SemiflexMC001/Sensor.txt
+# Item 8 - Resina de relleno (poliuretano)
+includeFile = Includes/Geometries/Detectors/SemiflexMC001/FillingResin.txt
+# Item 5 - Jacket (polietileno)
+includeFile = Includes/Geometries/Detectors/SemiflexMC001/Jacket.txt
+# Items 6 y 7 - Fibras ópticas (central y lateral/Cherenkov)
+includeFile = Includes/Geometries/Detectors/SemiflexMC001/Fibres.txt

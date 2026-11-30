@@ -1,0 +1,30 @@
+# ============================================================================
+# VISTA DE VISUALIZACION - CASO D (build-up en la interfaz aire/agua)
+# ----------------------------------------------------------------------------
+# Vista con EJES NATIVOS de TOPAS anclados en la SUPERFICIE del agua (origen de
+# profundidad = 0, convencion TRS-398/TG-51 para build-up). El origen de los
+# ejes es el punto BUSurfaceMark, en Z=+15 cm (cara de entrada del agua).
+#
+# CONVENCION DE DIRECCIONES (IEC 61217, sistema del PACIENTE / IEC_P):
+#   +Z apunta hacia la SUPERFICIE/FUENTE (arriba) y hacia los 5 mm de columna
+#      que SOBRESALEN en AIRE. El haz viaja en -Z; la PROFUNDIDAD crece bajando.
+#   La rama -Z del eje recorre el build-up dentro del agua (hasta 20 mm).
+#
+# La columna de build-up va de -5 mm (aire) a +20 mm (profundidad) = 25 mm.
+# AxesSize = 1 cm da escala; el origen en la superficie permite leer la
+# profundidad (lado -Z) y la zona de aire de entrada (lado +Z) directamente.
+# ============================================================================
+
+s:Gr/ViewA/Type            = "OpenGL"
+i:Gr/ViewA/WindowSizeX     = 1000
+i:Gr/ViewA/WindowSizeY     = 1000
+s:Gr/ViewA/CenterOn        = "BuildUp"
+u:Gr/ViewA/Zoom            = 16.
+d:Gr/ViewA/Theta           = 75. deg
+d:Gr/ViewA/Phi             = 20. deg
+s:Gr/ViewA/Projection      = "Orthogonal"
+b:Gr/ViewA/IncludeAxes     = "True"      # EJES NATIVOS de TOPAS (automaticos, etiquetados)
+d:Gr/ViewA/AxesSize        = 1. cm
+s:Gr/ViewA/AxesComponent   = "BUSurfaceMark"   # origen EN LA SUPERFICIE (profundidad 0)
+sv:Gr/ViewA/VisibleWorlds  = 3 "World" "ScoringWorld_BuildUp" "AxesWorld"
+b:Gr/ViewA/HiddenLineRemovalForTrajectories = "True"
